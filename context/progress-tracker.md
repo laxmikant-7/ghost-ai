@@ -23,6 +23,8 @@ Update this file whenever the current phase, active feature, or implementation s
 - Project dialogs: added create, rename, and destructive delete dialogs with live slug preview, autofocus, Enter submission, and local loading state.
 - Mock project actions: added owned-project rename/delete controls, shared-project action hiding, create/rename/delete local updates, and mobile sidebar scrim dismissal.
 - Documentation alignment: corrected the context methodology prompts and template-copy instructions, and aligned project and architecture storage guidance around Vercel Blob with Prisma URL references.
+- Prisma foundation: added the Prisma 7 PostgreSQL multi-file schema, generated client output at `app/generated/prisma`, and a typed cached singleton in `lib/prisma.ts` with direct-driver and Accelerate URL branches.
+- Environment configuration: consolidated the existing Clerk variables and a replaceable local PostgreSQL `DATABASE_URL` into the ignored `.env` file.
 
 ## In Progress
 
@@ -44,6 +46,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Clerk protects non-auth routes in `proxy.ts`; sign-in and sign-up URLs resolve from the existing Clerk URL variables when available, otherwise their local route paths are used.
 - Project dialogs use a dedicated client hook for dialog, form, and loading state; mock projects remain local until the project API feature is implemented.
 - Generated canvas snapshots and Markdown specs are stored in Vercel Blob; PostgreSQL stores metadata and the corresponding blob URL references.
+- Prisma 7 is the selected ORM runtime; the database connection is read from `DATABASE_URL` by `prisma.config.ts` and `lib/prisma.ts`.
 
 ## Session Notes
 
@@ -53,3 +56,5 @@ Update this file whenever the current phase, active feature, or implementation s
 - ESLint, TypeScript, and the production build pass after mounting the Clerk user menu in the protected editor workspace.
 - ESLint, TypeScript, and diff checks pass after implementing project dialogs and sidebar actions. The production build is blocked in this environment by the existing `next/font` Google Fonts fetch failing offline.
 - Targeted ESLint, TypeScript, and diff checks pass after fixing project-list scrolling, slug validation, methodology guidance, and artifact-storage documentation. Mobile visual verification was blocked because `/editor` redirects to Clerk sign-in.
+- Prisma contract emission, ESLint, TypeScript, and diff checks pass after fixing the Prisma 8 schema-path initialization and generated-file imports. `DATABASE_URL` still needs to be supplied before database connectivity or migrations can be verified.
+- Prisma schema validation, client generation, ESLint, TypeScript, and the initial migration pass for the project models. The migration was applied successfully to the configured PostgreSQL database.

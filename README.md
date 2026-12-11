@@ -36,3 +36,32 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
 # ghost-ai
+
+## Trigger.dev
+
+Trigger.dev is configured for durable background tasks in the `trigger/` directory.
+The repository includes a `hello-world` smoke task so the worker setup can be checked
+before adding the AI generation and specification workflows.
+
+1. Create or select a Trigger.dev project and copy its project reference.
+2. Add the project reference and a Development API key to `.env.local`:
+
+```env
+TRIGGER_PROJECT_REF=proj_your_project_reference
+TRIGGER_SECRET_KEY=tr_dev_sk_your_development_key
+```
+
+3. Authenticate the CLI once:
+
+```bash
+npx trigger.dev@4.8.10 login
+```
+
+4. Run the Next.js app and Trigger.dev worker in separate terminals:
+
+```bash
+npm run dev
+npm run dev:trigger
+```
+
+The worker should register `hello-world` in the Trigger.dev development dashboard.

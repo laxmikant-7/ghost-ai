@@ -12,8 +12,15 @@ function isPublicAuthPath(pathname: string) {
   );
 }
 
+function isApiPath(pathname: string) {
+  return pathname === "/api" || pathname.startsWith("/api/");
+}
+
 export default clerkMiddleware(async (auth, request) => {
-  if (!isPublicAuthPath(request.nextUrl.pathname)) {
+  if (
+    !isPublicAuthPath(request.nextUrl.pathname) &&
+    !isApiPath(request.nextUrl.pathname)
+  ) {
     await auth.protect();
   }
 });

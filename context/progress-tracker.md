@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Build the editor workspace inside the protected `/editor` route.
+- Add the collaborative canvas inside the workspace shell.
 
 ## Completed
 
@@ -25,6 +25,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - Documentation alignment: corrected the context methodology prompts and template-copy instructions, and aligned project and architecture storage guidance around Vercel Blob with Prisma URL references.
 - Prisma foundation: added the Prisma 7 PostgreSQL multi-file schema, generated client output at `app/generated/prisma`, and a typed cached singleton in `lib/prisma.ts` with direct-driver and Accelerate URL branches.
 - Environment configuration: consolidated the existing Clerk variables and a replaceable local PostgreSQL `DATABASE_URL` into the ignored `.env` file.
+- Project APIs: added authenticated list/create/rename/delete route handlers backed by Prisma, with Clerk owner checks and consistent `401`, `403`, `404`, and `400` responses.
+- Editor home wiring: replaced mock project state with server-loaded owned/shared projects, added API-backed create/rename/delete actions, room ID preview, project navigation, refresh behavior, and active-workspace redirect handling.
+- Workspace shell: added the server-protected `/editor/[roomId]` route, Clerk owner/collaborator access helper, access-denied state, project-aware navbar, active-room sidebar highlighting, canvas placeholder, and AI sidebar placeholder.
+- Share dialog: added owner-managed collaborator listing, email invitations, removals, Clerk name/avatar enrichment with email fallback, read-only collaborator access, and temporary project-link copy feedback.
 
 ## In Progress
 
@@ -32,7 +36,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- Build the collaborative canvas inside the project workspace.
+- Add the collaborative canvas inside the workspace shell.
 
 ## Open Questions
 
@@ -47,6 +51,14 @@ Update this file whenever the current phase, active feature, or implementation s
 - Project dialogs use a dedicated client hook for dialog, form, and loading state; mock projects remain local until the project API feature is implemented.
 - Generated canvas snapshots and Markdown specs are stored in Vercel Blob; PostgreSQL stores metadata and the corresponding blob URL references.
 - Prisma 7 is the selected ORM runtime; the database connection is read from `DATABASE_URL` by `prisma.config.ts` and `lib/prisma.ts`.
+- Project API route handlers use the Clerk `userId` as `Project.ownerId`; authenticated non-owners receive `403` for mutations.
+- API requests pass through Clerk middleware without redirect protection so route handlers can return API-appropriate `401` responses.
+- The editor home loads project lists in the server page; client code is limited to dialog mutations, navigation, and refreshes.
+- Project IDs are used as workspace route and future Liveblocks room identifiers; room previews use a slugified name with a short unique suffix.
+- Workspace access is resolved server-side from the Clerk user ID and primary email against project ownership or collaborator email.
+- The workspace shell intentionally contains no Liveblocks, canvas, AI chat, or sharing behavior until those feature units are specified.
+- Collaborator records remain email-based; Clerk Backend API data enriches display names and avatars without introducing a local user table.
+- Share invite/remove mutations require project ownership server-side; collaborator sessions can only read the collaborator list.
 
 ## Session Notes
 
@@ -58,3 +70,12 @@ Update this file whenever the current phase, active feature, or implementation s
 - Targeted ESLint, TypeScript, and diff checks pass after fixing project-list scrolling, slug validation, methodology guidance, and artifact-storage documentation. Mobile visual verification was blocked because `/editor` redirects to Clerk sign-in.
 - Prisma contract emission, ESLint, TypeScript, and diff checks pass after fixing the Prisma 8 schema-path initialization and generated-file imports. `DATABASE_URL` still needs to be supplied before database connectivity or migrations can be verified.
 - Prisma schema validation, client generation, ESLint, TypeScript, and the initial migration pass for the project models. The migration was applied successfully to the configured PostgreSQL database.
+- Project API ESLint and TypeScript validation pass. The production build remains blocked by the existing offline Google Fonts fetch in `next/font`, unrelated to the API routes.
+- Editor home wiring ESLint, TypeScript, and diff checks pass. The production build remains blocked by the existing offline Google Fonts fetch in `next/font`.
+- Workspace shell ESLint, TypeScript, and diff checks pass. The production build remains blocked by the existing offline Google Fonts fetch in `next/font`.
+- Workspace access rendering now places Clerk request-time identity lookup behind a `Suspense` boundary with a route loading fallback for Next.js Cache Components.
+- Share dialog and collaborator API ESLint, TypeScript, and diff checks pass. The production build remains blocked by the existing offline Google Fonts fetch in `next/font`.
+- Share dialog usability: grouped invite and access sections, added explicit collaborator actions, owner/view-only context, collaborator counts, clearer loading/empty/error states, and responsive controls.
+- Workspace visual refresh: aligned the project workspace shell with the reference layout using a three-column rounded panel design, grid canvas background, compact project navbar actions, cyan primary buttons, and a structured AI Copilot placeholder.
+- Workspace navbar refinement: removed the redundant panel toggle glyph from the AI button while preserving its toggle behavior.
+- PostgreSQL SSL configuration: made `sslmode=verify-full` explicit in local environment URLs to avoid the upcoming `pg` SSL-mode alias warning.

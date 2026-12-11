@@ -7,11 +7,17 @@ import { ProjectDialogs } from "@/components/editor/project-dialogs";
 import { EditorNavbar } from "@/components/editor/editor-navbar";
 import { ProjectSidebar } from "@/components/editor/project-sidebar";
 import { Button } from "@/components/ui/button";
-import { useProjectDialogs } from "@/hooks/use-project-dialogs";
+import { useProjectActions } from "@/hooks/use-project-actions";
+import type { ProjectSummary } from "@/lib/project-data";
 
-export function EditorWorkspace() {
+interface EditorWorkspaceProps {
+  ownedProjects: ProjectSummary[];
+  sharedProjects: ProjectSummary[];
+}
+
+export function EditorWorkspace({ ownedProjects, sharedProjects }: EditorWorkspaceProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const projectDialogs = useProjectDialogs();
+  const projectActions = useProjectActions();
 
   return (
     <div className="flex min-h-dvh flex-col overflow-hidden bg-base">
@@ -29,7 +35,7 @@ export function EditorWorkspace() {
           </p>
           <Button
             className="mt-6"
-            onClick={projectDialogs.openCreateDialog}
+            onClick={projectActions.openCreateDialog}
             type="button"
           >
             <Plus className="h-5 w-5" />
@@ -40,12 +46,13 @@ export function EditorWorkspace() {
       <ProjectSidebar
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
-        onCreateProject={projectDialogs.openCreateDialog}
-        onDeleteProject={projectDialogs.openDeleteDialog}
-        onRenameProject={projectDialogs.openRenameDialog}
-        projects={projectDialogs.projects}
+        onCreateProject={projectActions.openCreateDialog}
+        onDeleteProject={projectActions.openDeleteDialog}
+        onRenameProject={projectActions.openRenameDialog}
+        ownedProjects={ownedProjects}
+        sharedProjects={sharedProjects}
       />
-      <ProjectDialogs {...projectDialogs} />
+      <ProjectDialogs {...projectActions} />
     </div>
   );
 }

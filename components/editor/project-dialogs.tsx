@@ -10,11 +10,12 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { MockProject, ProjectDialog } from "@/hooks/use-project-dialogs";
+import type { ProjectDialog } from "@/hooks/use-project-actions";
+import type { ProjectSummary } from "@/lib/project-data";
 
 interface ProjectDialogsProps {
   activeDialog: ProjectDialog;
-  activeProject?: MockProject;
+  activeProject?: ProjectSummary;
   closeDialog: () => void;
   createProject: () => void;
   deleteProject: () => void;
@@ -22,7 +23,8 @@ interface ProjectDialogsProps {
   projectName: string;
   renameProject: () => void;
   setProjectName: (value: string) => void;
-  slugPreview: string;
+  errorMessage: string | null;
+  roomIdPreview: string;
 }
 
 export function ProjectDialogs({
@@ -35,7 +37,8 @@ export function ProjectDialogs({
   projectName,
   renameProject,
   setProjectName,
-  slugPreview,
+  errorMessage,
+  roomIdPreview,
 }: ProjectDialogsProps) {
   return (
     <>
@@ -57,16 +60,16 @@ export function ProjectDialogs({
                 placeholder="e.g. Payments Platform"
                 value={projectName}
               />
-              <p className="text-xs text-copy-muted">Slug: {slugPreview || "your-project-name"}</p>
-              {projectName.trim() && !slugPreview && (
+              <p className="text-xs text-copy-muted">Room ID: {roomIdPreview}</p>
+              {errorMessage && (
                 <p aria-live="polite" className="text-xs text-error">
-                  Use at least one English letter or digit in the project name.
+                  {errorMessage}
                 </p>
               )}
             </div>
             <DialogFooter className="mt-5">
               <Button onClick={closeDialog} type="button" variant="ghost">Cancel</Button>
-              <Button disabled={!projectName.trim() || !slugPreview || isLoading} type="submit">Create Project</Button>
+              <Button disabled={!projectName.trim() || isLoading} type="submit">Create Project</Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -89,15 +92,15 @@ export function ProjectDialogs({
                 onChange={(event) => setProjectName(event.target.value)}
                 value={projectName}
               />
-              {projectName.trim() && !slugPreview && (
+              {errorMessage && (
                 <p aria-live="polite" className="text-xs text-error">
-                  Use at least one English letter or digit in the project name.
+                  {errorMessage}
                 </p>
               )}
             </div>
             <DialogFooter className="mt-5">
               <Button onClick={closeDialog} type="button" variant="ghost">Cancel</Button>
-              <Button disabled={!projectName.trim() || !slugPreview || isLoading} type="submit">Rename Project</Button>
+              <Button disabled={!projectName.trim() || isLoading} type="submit">Rename Project</Button>
             </DialogFooter>
           </form>
         </DialogContent>

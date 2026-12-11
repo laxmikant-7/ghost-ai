@@ -23,7 +23,7 @@ Ghost AI is a real-time collaborative system design workspace. Users describe a 
 6. AI generates nodes and edges in the shared canvas.
 7. Collaborators edit and refine the design.
 8. User triggers spec generation.
-9. App persists the generated Markdown spec.
+9. App persists the generated Markdown spec to Vercel Blob and stores its URL with the project metadata.
 10. User reviews or downloads the spec.
 
 ## Features
@@ -38,7 +38,7 @@ Ghost AI is a real-time collaborative system design workspace. Users describe a 
 
 - Shared real-time canvas using Liveblocks and React Flow.
 - Live cursors, presence indicators, and node/edge editing.
-- Canvas snapshots persisted to the filesystem.
+- Canvas snapshots persisted to Vercel Blob, with the blob URL stored in project metadata.
 
 ### Starter System Designs
 
@@ -56,7 +56,7 @@ Ghost AI is a real-time collaborative system design workspace. Users describe a 
 ### Spec Generation
 
 - The current canvas graph is converted into a Markdown technical specification.
-- Specs are persisted as files and linked to the project in the database.
+- Specs are persisted as Markdown files in Vercel Blob and linked to the project in the database by their blob URL.
 - Users can view and download generated specs.
 
 ## Scope

@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Authentication
+- Editor foundation
 
 ## Current Goal
 
-- Add Clerk authentication, auth pages, route protection, and the editor user menu.
+- Build the editor workspace inside the protected `/editor` route.
 
 ## Completed
 
@@ -19,6 +19,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - Verified the existing shadcn dialog composition supports title, description, and footer actions using the configured dark color tokens; no dialog instance is needed in this feature unit.
 - Clerk authentication: added the provider with the dark theme and Ghost AI CSS-variable appearance overrides, protected routing, minimal sign-in and sign-up pages, root redirects, and the editor user menu.
 - Editor workspace: mount the navbar and project sidebar inside the protected `/editor` route so Clerk account settings and logout are available after sign-up.
+- Editor home: added the empty workspace prompt and `New Project` CTA.
+- Project dialogs: added create, rename, and destructive delete dialogs with live slug preview, autofocus, Enter submission, and local loading state.
+- Mock project actions: added owned-project rename/delete controls, shared-project action hiding, create/rename/delete local updates, and mobile sidebar scrim dismissal.
+- Documentation alignment: corrected the context methodology prompts and template-copy instructions, and aligned project and architecture storage guidance around Vercel Blob with Prisma URL references.
 
 ## In Progress
 
@@ -26,17 +30,20 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- Build the editor workspace inside the protected `/editor` route.
+- Build the collaborative canvas inside the project workspace.
 
 ## Open Questions
 
 - `NEXT_PUBLIC_CLERK_SIGN_IN_URL` and `NEXT_PUBLIC_CLERK_SIGN_UP_URL` are not currently configured. The auth routes safely fall back to `/sign-in` and `/sign-up`; add the existing deployment values when they become available.
+- Project data and dialog mutations are intentionally mock-only for this feature unit; API and persistence integration are deferred.
 
 ## Architecture Decisions
 
 - UI primitives are generated with the shadcn CLI and remain unmodified after generation.
 - The application is dark-only: all shadcn semantic variables resolve to the Ghost AI dark token set, and the root HTML element always carries the `dark` class.
 - Clerk protects non-auth routes in `proxy.ts`; sign-in and sign-up URLs resolve from the existing Clerk URL variables when available, otherwise their local route paths are used.
+- Project dialogs use a dedicated client hook for dialog, form, and loading state; mock projects remain local until the project API feature is implemented.
+- Generated canvas snapshots and Markdown specs are stored in Vercel Blob; PostgreSQL stores metadata and the corresponding blob URL references.
 
 ## Session Notes
 
@@ -44,3 +51,5 @@ Update this file whenever the current phase, active feature, or implementation s
 - ESLint and TypeScript validation pass after adding the editor navbar and project sidebar.
 - ESLint, TypeScript, and the production build pass after the Clerk authentication implementation.
 - ESLint, TypeScript, and the production build pass after mounting the Clerk user menu in the protected editor workspace.
+- ESLint, TypeScript, and diff checks pass after implementing project dialogs and sidebar actions. The production build is blocked in this environment by the existing `next/font` Google Fonts fetch failing offline.
+- Targeted ESLint, TypeScript, and diff checks pass after fixing project-list scrolling, slug validation, methodology guidance, and artifact-storage documentation. Mobile visual verification was blocked because `/editor` redirects to Clerk sign-in.

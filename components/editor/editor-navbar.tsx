@@ -4,12 +4,15 @@ import {
   LayoutTemplate,
   PanelLeftClose,
   PanelLeftOpen,
+  Save,
   Share2,
   Sparkles,
 } from "lucide-react";
 import { UserButton } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
+import { UserGuideDialog } from "@/components/editor/user-guide-dialog";
+import type { CanvasSaveStatus } from "@/hooks/use-canvas-autosave";
 
 interface EditorNavbarProps {
   isAiSidebarOpen?: boolean;
@@ -19,6 +22,7 @@ interface EditorNavbarProps {
   onShare?: () => void;
   onSidebarToggle: () => void;
   projectName?: string;
+  saveStatus?: CanvasSaveStatus;
   workspaceMode?: boolean;
 }
 
@@ -30,10 +34,13 @@ export function EditorNavbar({
   onShare,
   onSidebarToggle,
   projectName,
+  saveStatus = "saved",
   workspaceMode = false,
 }: EditorNavbarProps) {
   const SidebarIcon = isSidebarOpen ? PanelLeftClose : PanelLeftOpen;
   const toggleLabel = isSidebarOpen ? "Close projects sidebar" : "Open projects sidebar";
+  const saveStatusLabel =
+    saveStatus === "saving" ? "Saving" : saveStatus === "error" ? "Save error" : "Saved";
 
   return (
     <header className="grid h-[4.25rem] shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-surface-border bg-surface px-4">
@@ -63,6 +70,15 @@ export function EditorNavbar({
       <div className="flex items-center justify-self-end">
         {projectName && (
           <>
+            <Button
+              aria-label={`Canvas ${saveStatusLabel.toLowerCase()}`}
+              className={saveStatus === "error" ? "gap-2 px-3 text-error" : "gap-2 px-3"}
+              size="default"
+              variant="outline"
+            >
+              <Save className="h-5 w-5" />
+              <span>{saveStatusLabel}</span>
+            </Button>
             <Button aria-label="Share project" className="gap-2 px-3" onClick={onShare} size="default" variant="outline">
               <Share2 className="h-5 w-5" />
               <span>Share</span>
@@ -77,6 +93,7 @@ export function EditorNavbar({
               <LayoutTemplate className="h-5 w-5" />
               <span>Templates</span>
             </Button>
+            <UserGuideDialog />
             <Button
               aria-label={isAiSidebarOpen ? "Close AI sidebar" : "Open AI sidebar"}
               className="gap-2 bg-brand px-3 text-base hover:bg-brand/80"

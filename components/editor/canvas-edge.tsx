@@ -69,6 +69,7 @@ export function CanvasEdgeView({
 
   useEffect(() => {
     if (!isEditing) {
+      wasEditingRef.current = false;
       return;
     }
 
@@ -115,7 +116,7 @@ export function CanvasEdgeView({
           strokeLinecap: "round",
         }}
       />
-      {isActive || savedLabel ? (
+      {isActive || isEditing || savedLabel ? (
         <EdgeLabelRenderer>
           <div
             className="nodrag nopan pointer-events-auto absolute"
@@ -145,9 +146,9 @@ export function CanvasEdgeView({
             ) : (
               <span
                 className="block rounded-full border border-subtle-border bg-surface/75 px-2 py-1 text-xs text-copy-faint"
-                aria-hidden="true"
+                aria-label="Double-click to add an edge label"
               >
-                Double-click to label
+                Double-click to add label
               </span>
             )}
           </div>

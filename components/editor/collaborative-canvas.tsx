@@ -11,8 +11,9 @@ import {
   useErrorListener,
   useRedo,
   useUndo,
+  useUpdateMyPresence,
 } from "@liveblocks/react/suspense";
-import { Cursors, useLiveblocksFlow } from "@liveblocks/react-flow";
+import { useLiveblocksFlow } from "@liveblocks/react-flow";
 import {
   Background,
   BackgroundVariant,
@@ -21,6 +22,7 @@ import {
   MarkerType,
   ReactFlowProvider,
   ReactFlow,
+  SelectionMode,
   type EdgeReplaceChange,
   type NodeAddChange,
   type NodeProps,
@@ -34,8 +36,10 @@ import "@xyflow/react/dist/style.css";
 import { CanvasEdgeContext, CanvasEdgeView } from "@/components/editor/canvas-edge";
 import { CanvasControls } from "@/components/editor/canvas-controls";
 import { CanvasNodeView, ShapeSurface } from "@/components/editor/canvas-node";
+import { CanvasPresence } from "@/components/editor/canvas-presence";
 import { ShapePanel } from "@/components/editor/shape-panel";
 import type { CanvasTemplate } from "@/components/editor/starter-templates";
+import { useCanvasAutosave, type CanvasSaveStatus } from "@/hooks/use-canvas-autosave";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import {
   NODE_SHAPES,
@@ -46,10 +50,13 @@ import {
   type NodeShape,
   type NodeColor,
   type ShapeDragPayload,
+  isCanvasSnapshot,
 } from "@/types/canvas";
 
 interface CollaborativeCanvasProps {
   onTemplateImported?: () => void;
+  onSaveStatus?: (status: CanvasSaveStatus) => void;
+  projectId: string;
   roomId: string;
   templateToImport?: CanvasTemplate | null;
 }
@@ -151,21 +158,35 @@ function createNodeId(shape: NodeShape) {
 
 interface FlowSurfaceProps {
   onTemplateImported?: () => void;
+  onSaveStatus?: (status: CanvasSaveStatus) => void;
+  projectId: string;
   templateToImport?: CanvasTemplate | null;
 }
 
-function SyncedCanvas({ onTemplateImported, templateToImport }: FlowSurfaceProps) {
+function SyncedCanvas({
+  onSaveStatus,
+  onTemplateImported,
+  projectId,
+  templateToImport,
+}: FlowSurfaceProps) {
   return (
     <ReactFlowProvider>
       <FlowSurface
+        onSaveStatus={onSaveStatus}
         onTemplateImported={onTemplateImported}
+        projectId={projectId}
         templateToImport={templateToImport}
       />
     </ReactFlowProvider>
   );
 }
 
-function FlowSurface({ onTemplateImported, templateToImport }: FlowSurfaceProps) {
+function FlowSurface({
+  onSaveStatus,
+  onTemplateImported,
+  projectId,
+  templateToImport,
+}: FlowSurfaceProps) {
   const [dragPreview, setDragPreview] = useState<DragPreviewState | null>(
     null,
   );
@@ -182,11 +203,20 @@ function FlowSurface({ onTemplateImported, templateToImport }: FlowSurfaceProps)
   const { screenToFlowPosition } = reactFlow;
   const undo = useUndo();
   const redo = useRedo();
+  const updateMyPresence = useUpdateMyPresence();
   const canUndo = useCanUndo();
   const canRedo = useCanRedo();
   const nodesRef = useRef(nodes);
   const edgesRef = useRef(edges);
   const importedTemplateIdRef = useRef<string | null>(null);
+  const savedCanvasLoadAttemptedRef = useRef(false);
+  const [isCanvasLoadComplete, setIsCanvasLoadComplete] = useState(false);
+  const saveStatus = useCanvasAutosave({
+    edges,
+    enabled: isCanvasLoadComplete,
+    nodes,
+    projectId,
+  });
 
   useKeyboardShortcuts(reactFlow, undo, redo);
 
@@ -202,10 +232,103 @@ function FlowSurface({ onTemplateImported, templateToImport }: FlowSurfaceProps)
     void reactFlow.fitView({ duration: 150 });
   }, [reactFlow]);
 
+  const handleMouseMove = useCallback(
+    (event: React.MouseEvent<Element>) => {
+      updateMyPresence({
+        cursor: reactFlow.screenToFlowPosition({
+          x: event.clientX,
+          y: event.clientY,
+        }),
+      });
+    },
+    [reactFlow, updateMyPresence],
+  );
+
+  const handleMouseLeave = useCallback(() => {
+    updateMyPresence({ cursor: null });
+  }, [updateMyPresence]);
+
   useEffect(() => {
     nodesRef.current = nodes;
     edgesRef.current = edges;
   }, [edges, nodes]);
+
+  useEffect(() => {
+    onSaveStatus?.(saveStatus);
+  }, [onSaveStatus, saveStatus]);
+
+  useEffect(() => {
+    if (savedCanvasLoadAttemptedRef.current) {
+      return;
+    }
+
+    if (nodes.length > 0 || edges.length > 0) {
+      savedCanvasLoadAttemptedRef.current = true;
+      queueMicrotask(() => setIsCanvasLoadComplete(true));
+      return;
+    }
+
+    savedCanvasLoadAttemptedRef.current = true;
+    const controller = new AbortController();
+
+    void fetch(`/api/projects/${projectId}/canvas`, {
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (response.status === 404) {
+          return null;
+        }
+
+        if (!response.ok) {
+          throw new Error("Saved canvas could not be loaded");
+        }
+
+        return (await response.json()) as unknown;
+      })
+      .then((value) => {
+        if (
+          value === null ||
+          nodesRef.current.length > 0 ||
+          edgesRef.current.length > 0
+        ) {
+          return;
+        }
+
+        if (!isCanvasSnapshot(value)) {
+          throw new Error("Saved canvas has an invalid shape");
+        }
+
+        onNodesChange(
+          value.nodes.map((node) => ({
+            item: {
+              ...node,
+              data: { ...node.data },
+              position: { ...node.position },
+              style: node.style ? { ...node.style } : undefined,
+            },
+            type: "add" as const,
+          })),
+        );
+        onEdgesChange(
+          value.edges.map((edge) => ({
+            item: { ...edge },
+            type: "add" as const,
+          })),
+        );
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          console.error("Saved canvas could not be loaded", error);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsCanvasLoadComplete(true);
+        }
+      });
+
+    return () => controller.abort();
+  }, [edges.length, nodes.length, onEdgesChange, onNodesChange, projectId]);
 
   useEffect(() => {
     if (!templateToImport) {
@@ -440,8 +563,10 @@ function FlowSurface({ onTemplateImported, templateToImport }: FlowSurfaceProps)
       connectionLineType={ConnectionLineType.SmoothStep}
       defaultEdgeOptions={defaultEdgeOptions}
       defaultMarkerColor="var(--text-secondary)"
+      deleteKeyCode={["Backspace", "Delete"]}
       edgeTypes={edgeTypes}
       fitView
+      multiSelectionKeyCode="Shift"
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}
@@ -453,7 +578,11 @@ function FlowSurface({ onTemplateImported, templateToImport }: FlowSurfaceProps)
       onEdgeMouseLeave={handleEdgeMouseLeave}
       onDrop={handleDrop}
       onEdgesChange={onEdgesChange}
+      onMouseLeave={handleMouseLeave}
+      onMouseMove={handleMouseMove}
       onNodesChange={onNodesChange}
+      selectionKeyCode="Shift"
+      selectionMode={SelectionMode.Partial}
     >
       <Background
         color="var(--border-default)"
@@ -461,7 +590,7 @@ function FlowSurface({ onTemplateImported, templateToImport }: FlowSurfaceProps)
         size={1.5}
         variant={BackgroundVariant.Dots}
       />
-      <Cursors />
+      <CanvasPresence />
       {dragPreview ? (
         <div
           aria-hidden="true"
@@ -497,7 +626,12 @@ function FlowSurface({ onTemplateImported, templateToImport }: FlowSurfaceProps)
   );
 }
 
-function CollaborativeRoom({ onTemplateImported, templateToImport }: FlowSurfaceProps) {
+function CollaborativeRoom({
+  onSaveStatus,
+  onTemplateImported,
+  projectId,
+  templateToImport,
+}: FlowSurfaceProps) {
   const [hasConnectionError, setHasConnectionError] = useState(false);
 
   useErrorListener((error) => {
@@ -513,7 +647,9 @@ function CollaborativeRoom({ onTemplateImported, templateToImport }: FlowSurface
   return (
     <ClientSideSuspense fallback={<CanvasLoading />}>
       <SyncedCanvas
+        onSaveStatus={onSaveStatus}
         onTemplateImported={onTemplateImported}
+        projectId={projectId}
         templateToImport={templateToImport}
       />
     </ClientSideSuspense>
@@ -521,7 +657,9 @@ function CollaborativeRoom({ onTemplateImported, templateToImport }: FlowSurface
 }
 
 export function CollaborativeCanvas({
+  onSaveStatus,
   onTemplateImported,
+  projectId,
   roomId,
   templateToImport,
 }: CollaborativeCanvasProps) {
@@ -530,10 +668,12 @@ export function CollaborativeCanvas({
       <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
         <RoomProvider
           id={roomId}
-          initialPresence={{ cursor: null, isThinking: false }}
+          initialPresence={{ cursor: null, thinking: false }}
         >
           <CollaborativeRoom
+            onSaveStatus={onSaveStatus}
             onTemplateImported={onTemplateImported}
+            projectId={projectId}
             templateToImport={templateToImport}
           />
         </RoomProvider>

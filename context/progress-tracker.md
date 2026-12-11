@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Add predefined starter templates that replace the active collaborative canvas.
+- Implement canvas autosave and saved-state loading for collaborative project workspaces.
 
 ## Completed
 
@@ -42,6 +42,11 @@ Update this file whenever the current phase, active feature, or implementation s
 - Canvas ergonomics: added the bottom-left zoom and history control bar, animated React Flow zoom actions, Liveblocks undo/redo state, editable-field-safe keyboard shortcuts, and removed the minimap.
 - Connection handle routing fix: gave all four loose-mode handles stable side IDs and source semantics so drag direction is preserved and edges attach to the exact side used.
 - Starter template library: added three predefined diagrams, a scrollable import modal with lightweight SVG previews, a navbar entry point, and collaborative canvas replacement with fit-to-view after import.
+- Presence avatars and cursors: added room-only collaborator avatars with Clerk current-user separation, five-avatar overflow handling, shared cursor colors, and Liveblocks cursor broadcasting/rendering.
+- AI sidebar shell: extracted the room sidebar into a controlled floating component with AI Architect and Specs tabs, local prompt UI, starter chips, and a static spec card.
+- Canvas interaction fixes: edge labels now remain editable while edit mode is active, and the canvas supports Shift-drag partial selection plus Delete/Backspace removal for multiple nodes.
+- Autosave correctness fix: debounced canvas snapshots now serialize through a save queue so stale in-flight requests cannot mark newer edits as saved in the active editor.
+- User guide: added a navbar guide dialog covering project navigation, canvas editing, keyboard shortcuts, selection/deletion, templates, autosave, collaboration, and the current AI/Specs workspace state.
 
 ## In Progress
 
@@ -79,8 +84,12 @@ Update this file whenever the current phase, active feature, or implementation s
 - Node resizing uses React Flow dimension changes with an 80x48 minimum; label editing emits collaborative node replacement changes through the existing Liveblocks flow handler.
 - Node colors remain represented by the existing `CanvasNodeData.color` key; the renderer derives each node's paired background and text colors from `NODE_COLORS`, while toolbar changes use the existing collaborative node replacement flow.
 - Canvas edges use the existing `CanvasEdge` type with a serializable string `label`; the custom renderer positions labels from `getSmoothStepPath`, and label changes use collaborative `EdgeReplaceChange` updates without server calls.
+- Canvas multi-selection uses React Flow's Shift selection key with partial overlap semantics; both Delete and Backspace use the existing collaborative deletion handler.
 - Canvas ergonomics controls call the existing React Flow instance with short animations, while undo/redo remains backed by the existing Liveblocks room history hooks.
 - Loose-mode node connections use uniquely identified source handles on all four sides; React Flow uses the starting handle as the edge source and the exact destination handle for attachment.
+- Presence UI is mounted inside the Liveblocks-backed room canvas only; the shared editor navbar and editor home remain unchanged.
+- Shared presence uses `cursor` and `thinking`; cursor coordinates are stored in React Flow canvas space and rendered through `ViewportPortal` for pan and zoom alignment.
+- The AI sidebar remains parent-controlled through `isAiSidebarOpen`; its chat and spec content are local UI-only state until backend workflows are implemented.
 
 ## Session Notes
 
@@ -116,3 +125,9 @@ Update this file whenever the current phase, active feature, or implementation s
 - Canvas ergonomics validation: ESLint, TypeScript, and the production build pass after adding the control bar, keyboard shortcuts, Liveblocks history controls, and minimap removal.
 - Connection handle routing validation: diff checks, ESLint, TypeScript, and the production build pass after correcting direction, side attachment, and multi-side handle selection.
 - Starter template validation: ESLint, TypeScript, and the production build pass after adding the static template library, SVG previews, navbar entry point, and collaborative replacement flow.
+- Presence validation: ESLint, TypeScript, and the production build pass after adding room-only participant avatars, Clerk user separation, and Liveblocks cursors.
+- AI sidebar validation: ESLint, TypeScript, and the production build pass after extracting the controlled sidebar and adding the requested chat/spec shell.
+- Canvas autosave: reused `Project.canvasJsonPath`, installed `@vercel/blob`, added authenticated Blob-backed canvas save/load routes, added debounced autosave with saving/saved/error status, hydrated empty rooms from saved snapshots without replacing active room content, and added the navbar save indicator.
+- Canvas autosave validation: ESLint and TypeScript pass, and the production build passes after removing Next.js 16 Cache Components-incompatible route segment exports from the Blob route.
+- Canvas interaction and autosave correction validation: TypeScript and production build pass; ESLint reports only the existing `no-img-element` warning in the presence avatar component.
+- User guide validation: TypeScript and production build pass; ESLint reports only the existing `no-img-element` warning in the presence avatar component.

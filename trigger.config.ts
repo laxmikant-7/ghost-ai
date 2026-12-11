@@ -1,17 +1,9 @@
 import { defineConfig } from "@trigger.dev/sdk";
 
-const projectRef = process.env.TRIGGER_PROJECT_REF;
-
-if (!projectRef) {
-  throw new Error(
-    "TRIGGER_PROJECT_REF is required to run Trigger.dev. Add the project ref from your Trigger.dev dashboard.",
-  );
-}
-
 export default defineConfig({
-  dirs: ["./trigger"],
+  dirs: ["./src/trigger"],
   maxDuration: 3600,
-  project: projectRef,
+  project: "proj_ecmkvzvydrarvxewwujj",
   runtime: "node",
   retries: {
     default: {

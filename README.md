@@ -39,15 +39,14 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Trigger.dev
 
-Trigger.dev is configured for durable background tasks in the `trigger/` directory.
+Trigger.dev is configured for durable background tasks in the `src/trigger/` directory.
 The repository includes a `hello-world` smoke task so the worker setup can be checked
 before adding the AI generation and specification workflows.
 
-1. Create or select a Trigger.dev project and copy its project reference.
-2. Add the project reference and a Development API key to `.env.local`:
+1. The project is configured for project reference `proj_ecmkvzvydrarvxewwujj`.
+2. Add a Development API key to `.env.local`:
 
 ```env
-TRIGGER_PROJECT_REF=proj_your_project_reference
 TRIGGER_SECRET_KEY=tr_dev_sk_your_development_key
 ```
 

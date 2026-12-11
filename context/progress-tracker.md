@@ -48,7 +48,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Autosave correctness fix: debounced canvas snapshots now serialize through a save queue so stale in-flight requests cannot mark newer edits as saved in the active editor.
 - User guide: added a navbar guide dialog covering project navigation, canvas editing, keyboard shortcuts, selection/deletion, templates, autosave, collaboration, and the current AI/Specs workspace state.
 - User guide visual refinement: widened the guide dialog, added a responsive spacious card layout, improved section hierarchy, and added topic chips and keyboard-key styling.
-- Trigger.dev setup: installed the matching v4.9.7 SDK and build package, added environment-driven project configuration, a `hello-world` smoke task, the `dev:trigger` script, local-state ignore rules, and setup documentation.
+- Trigger.dev setup: installed the latest matching v4.9.7 SDK, build package, and CLI, configured project `proj_ecmkvzvydrarvxewwujj`, added the `src/trigger/hello-world` smoke task, the `dev:trigger` script, local-state ignore rules, and setup documentation.
 - Trigger CLI reliability fix: installed the matching CLI locally and use its `trigger` binary so development and login no longer depend on a corrupted `npx` cache directory.
 
 ## In Progress
@@ -64,7 +64,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - `NEXT_PUBLIC_CLERK_SIGN_IN_URL` and `NEXT_PUBLIC_CLERK_SIGN_UP_URL` are not currently configured. The auth routes safely fall back to `/sign-in` and `/sign-up`; add the existing deployment values when they become available.
 - Project data and dialog mutations are intentionally mock-only for this feature unit; API and persistence integration are deferred.
 - `LIVEBLOCKS_SECRET_KEY` must be provided in the runtime environment before the Liveblocks auth endpoint can issue room tokens.
-- `TRIGGER_PROJECT_REF` and `TRIGGER_SECRET_KEY` must be provided in `.env.local`, and the Trigger.dev CLI must be authenticated before the worker can register tasks.
+- `TRIGGER_SECRET_KEY` must be provided in `.env.local` when application code starts Trigger.dev runs, and the Trigger.dev CLI must be authenticated before the worker can register tasks.
 
 ## Architecture Decisions
 
@@ -94,7 +94,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Presence UI is mounted inside the Liveblocks-backed room canvas only; the shared editor navbar and editor home remain unchanged.
 - Shared presence uses `cursor` and `thinking`; cursor coordinates are stored in React Flow canvas space and rendered through `ViewportPortal` for pan and zoom alignment.
 - The AI sidebar remains parent-controlled through `isAiSidebarOpen`; its chat and spec content are local UI-only state until backend workflows are implemented.
-- Trigger.dev tasks live under `trigger/`, while `trigger.config.ts` reads the project reference from `TRIGGER_PROJECT_REF` so no cloud project identifier is committed to source.
+- Trigger.dev tasks live under `src/trigger/`, and `trigger.config.ts` targets the configured project reference directly; API secrets remain environment-only.
 
 ## Session Notes
 
@@ -137,4 +137,4 @@ Update this file whenever the current phase, active feature, or implementation s
 - Canvas interaction and autosave correction validation: TypeScript and production build pass; ESLint reports only the existing `no-img-element` warning in the presence avatar component.
 - User guide validation: TypeScript and production build pass; ESLint reports only the existing `no-img-element` warning in the presence avatar component.
 - User guide visual refinement validation: TypeScript and production build pass; ESLint reports only the existing `no-img-element` warning in the presence avatar component.
-- Trigger.dev setup validation: TypeScript, ESLint, production build, and the pinned CLI help smoke check pass; cloud registration remains blocked until the user supplies Trigger.dev project credentials and completes CLI login.
+- Trigger.dev setup validation: TypeScript, ESLint, production build, package-version checks, and the local CLI smoke check pass; dashboard registration remains pending the user’s CLI login.

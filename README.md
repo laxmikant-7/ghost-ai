@@ -54,7 +54,7 @@ TRIGGER_SECRET_KEY=tr_dev_sk_your_development_key
 3. Authenticate the CLI once:
 
 ```bash
-npx trigger.dev@4.9.7 login
+npm exec -- trigger login
 ```
 
 4. Run the Next.js app and Trigger.dev worker in separate terminals:

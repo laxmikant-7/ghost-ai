@@ -49,6 +49,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - User guide: added a navbar guide dialog covering project navigation, canvas editing, keyboard shortcuts, selection/deletion, templates, autosave, collaboration, and the current AI/Specs workspace state.
 - User guide visual refinement: widened the guide dialog, added a responsive spacious card layout, improved section hierarchy, and added topic chips and keyboard-key styling.
 - Trigger.dev setup: installed the matching v4.9.7 SDK and build package, added environment-driven project configuration, a `hello-world` smoke task, the `dev:trigger` script, local-state ignore rules, and setup documentation.
+- Trigger CLI reliability fix: installed the matching CLI locally and use its `trigger` binary so development and login no longer depend on a corrupted `npx` cache directory.
 
 ## In Progress
 

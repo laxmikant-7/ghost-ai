@@ -47,6 +47,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Canvas interaction fixes: edge labels now remain editable while edit mode is active, and the canvas supports Shift-drag partial selection plus Delete/Backspace removal for multiple nodes.
 - Autosave correctness fix: debounced canvas snapshots now serialize through a save queue so stale in-flight requests cannot mark newer edits as saved in the active editor.
 - User guide: added a navbar guide dialog covering project navigation, canvas editing, keyboard shortcuts, selection/deletion, templates, autosave, collaboration, and the current AI/Specs workspace state.
+- User guide visual refinement: widened the guide dialog, added a responsive spacious card layout, improved section hierarchy, and added topic chips and keyboard-key styling.
 
 ## In Progress
 
@@ -131,3 +132,4 @@ Update this file whenever the current phase, active feature, or implementation s
 - Canvas autosave validation: ESLint and TypeScript pass, and the production build passes after removing Next.js 16 Cache Components-incompatible route segment exports from the Blob route.
 - Canvas interaction and autosave correction validation: TypeScript and production build pass; ESLint reports only the existing `no-img-element` warning in the presence avatar component.
 - User guide validation: TypeScript and production build pass; ESLint reports only the existing `no-img-element` warning in the presence avatar component.
+- User guide visual refinement validation: TypeScript and production build pass; ESLint reports only the existing `no-img-element` warning in the presence avatar component.

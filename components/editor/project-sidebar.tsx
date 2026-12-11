@@ -99,6 +99,17 @@ export function ProjectSidebar({
   sharedProjects,
   workspaceMode = false,
 }: ProjectSidebarProps) {
+  const layoutClasses = workspaceMode
+    ? "relative inset-auto z-0 h-full max-w-none shrink-0 rounded-2xl shadow-none"
+    : "fixed top-16 bottom-4 left-4 z-20 flex w-[calc(100%-2rem)] max-w-80 shadow-2xl";
+  const visibilityClasses = isOpen
+    ? workspaceMode
+      ? "flex w-[23.5rem] translate-x-0 opacity-100"
+      : "translate-x-0 opacity-100"
+    : workspaceMode
+      ? "hidden w-0"
+      : "pointer-events-none -translate-x-[calc(100%+1rem)] opacity-0";
+
   return (
     <>
       {isOpen && (
@@ -111,11 +122,7 @@ export function ProjectSidebar({
       )}
       <aside
         aria-hidden={!isOpen}
-        className={`${workspaceMode ? "relative inset-auto z-0 hidden h-full w-[23.5rem] max-w-none shrink-0 rounded-2xl shadow-none md:flex" : "fixed top-16 bottom-4 left-4 z-20 flex w-[calc(100%-2rem)] max-w-80 shadow-2xl"} flex-col overflow-hidden rounded-2xl border border-surface-border bg-surface/95 backdrop-blur transition-all duration-200 ease-out ${
-        isOpen
-          ? "translate-x-0 opacity-100"
-          : workspaceMode ? "pointer-events-none md:flex md:opacity-100" : "pointer-events-none -translate-x-[calc(100%+1rem)] opacity-0"
-      }`}
+        className={`${layoutClasses} flex-col overflow-hidden rounded-2xl border border-surface-border bg-surface/95 backdrop-blur transition-all duration-200 ease-out ${visibilityClasses}`}
       >
         <div className="flex h-16 items-center justify-between border-b border-surface-border px-5">
           <h2 className="text-base font-semibold text-copy-primary">Projects</h2>

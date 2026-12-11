@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Add the collaborative canvas inside the workspace shell.
+- Add predefined starter templates that replace the active collaborative canvas.
 
 ## Completed
 
@@ -33,7 +33,15 @@ Update this file whenever the current phase, active feature, or implementation s
 - Base collaborative canvas: replaced the workspace placeholder with a Liveblocks provider, room provider, suspense/error states, synced React Flow nodes and edges, cursors, minimap, loose connections, fit-to-view, and a dot-pattern background.
 - Shape panel: added a bottom-center draggable shape toolbar, validated shape-and-size payloads, shared drop-created nodes with generated IDs and default data, and a basic bordered canvas-node renderer.
 - Canvas shape rendering fix: the custom node renderer now uses persisted shape data for distinct rectangle, diamond, circle, pill, cylinder, and hexagon visuals.
+- Node shape renderer and drag preview: added CSS rectangle, pill, and circle surfaces, scalable SVG diamond, cylinder, and hexagon surfaces, selected-state borders, and a cursor-attached ghost preview with drop/cancel cleanup.
 - Connection UX refinement: configured smooth-step shared edges with muted arrowheads, a restrained cyan active connection line, and a larger invisible edge hit area.
+- Node editing: added selected-node resize handles with an 80x48 minimum, a centered empty-label placeholder, inline textarea editing on double-click, live label updates, blur/Escape completion, and canvas interaction guards.
+- Node color toolbar: added a selected-node floating toolbar with all predefined color pairs, active swatch states, text-color hover glows, interaction guards, and collaborative background/text color updates.
+- Edge behavior: added the custom smooth-step canvas edge with rounded light strokes, arrowheads, dimmed/active hover states, wide interaction targets, four-sided node connections, and inline collaborative edge label editing.
+- Connection handle correction: restored four-sided hover-revealed handles as small white dots with dark borders and ensured their stacking keeps them available for loose-mode connections.
+- Canvas ergonomics: added the bottom-left zoom and history control bar, animated React Flow zoom actions, Liveblocks undo/redo state, editable-field-safe keyboard shortcuts, and removed the minimap.
+- Connection handle routing fix: gave all four loose-mode handles stable side IDs and source semantics so drag direction is preserved and edges attach to the exact side used.
+- Starter template library: added three predefined diagrams, a scrollable import modal with lightweight SVG previews, a navbar entry point, and collaborative canvas replacement with fit-to-view after import.
 
 ## In Progress
 
@@ -67,6 +75,12 @@ Update this file whenever the current phase, active feature, or implementation s
 - Collaborator records remain email-based; Clerk Backend API data enriches display names and avatars without introducing a local user table.
 - Liveblocks room IDs are project IDs. Rooms are private by default, and the authenticated endpoint grants a verified project member write access for that room.
 - Share invite/remove mutations require project ownership server-side; collaborator sessions can only read the collaborator list.
+- Shape previews reuse the canvas shape surface, render at the dropped node's default dimensions, and use a transparent native drag image so the cursor-attached overlay is the only visible preview.
+- Node resizing uses React Flow dimension changes with an 80x48 minimum; label editing emits collaborative node replacement changes through the existing Liveblocks flow handler.
+- Node colors remain represented by the existing `CanvasNodeData.color` key; the renderer derives each node's paired background and text colors from `NODE_COLORS`, while toolbar changes use the existing collaborative node replacement flow.
+- Canvas edges use the existing `CanvasEdge` type with a serializable string `label`; the custom renderer positions labels from `getSmoothStepPath`, and label changes use collaborative `EdgeReplaceChange` updates without server calls.
+- Canvas ergonomics controls call the existing React Flow instance with short animations, while undo/redo remains backed by the existing Liveblocks room history hooks.
+- Loose-mode node connections use uniquely identified source handles on all four sides; React Flow uses the starting handle as the edge source and the exact destination handle for attachment.
 
 ## Session Notes
 
@@ -92,4 +106,13 @@ Update this file whenever the current phase, active feature, or implementation s
 - Shape panel validation: ESLint, TypeScript, diff checks, and the production build pass with network access.
 - Liveblocks auth payload fix: aligned the endpoint with the installed client’s `{ room }` request field while retaining `{ roomId }` compatibility.
 - Canvas shape rendering validation: ESLint and TypeScript pass after adding palette-backed CSS and inline SVG shape surfaces.
+- Node shape and drag preview validation: ESLint, TypeScript, diff checks, and the production build pass after adding selected-state borders, scalable SVGs, and drag preview cleanup.
 - Connection UX validation: ESLint and TypeScript pass after configuring React Flow smooth-step edge and connection-line styling.
+- Project sidebar toggle fix: corrected the workspace-mode closed state so the left project panel is removed from the desktop layout when toggled closed.
+- Node editing validation: ESLint, TypeScript, and the production build pass after adding collaborative resize and inline label editing behavior.
+- Node color toolbar validation: ESLint, TypeScript, and the production build pass after adding selected-node palette controls and collaborative color updates.
+- Edge behavior validation: ESLint, TypeScript, and the production build pass after adding custom edge routing, interaction styling, and collaborative inline labels.
+- Connection handle correction validation: ESLint, TypeScript, and the production build pass after restoring hover visibility, dark borders, and handle stacking.
+- Canvas ergonomics validation: ESLint, TypeScript, and the production build pass after adding the control bar, keyboard shortcuts, Liveblocks history controls, and minimap removal.
+- Connection handle routing validation: diff checks, ESLint, TypeScript, and the production build pass after correcting direction, side attachment, and multi-side handle selection.
+- Starter template validation: ESLint, TypeScript, and the production build pass after adding the static template library, SVG previews, navbar entry point, and collaborative replacement flow.

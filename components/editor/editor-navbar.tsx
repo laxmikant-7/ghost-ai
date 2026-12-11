@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  LayoutTemplate,
   PanelLeftClose,
   PanelLeftOpen,
   Share2,
@@ -14,6 +15,7 @@ interface EditorNavbarProps {
   isAiSidebarOpen?: boolean;
   isSidebarOpen: boolean;
   onAiSidebarToggle?: () => void;
+  onStarterTemplates?: () => void;
   onShare?: () => void;
   onSidebarToggle: () => void;
   projectName?: string;
@@ -24,6 +26,7 @@ export function EditorNavbar({
   isAiSidebarOpen = false,
   isSidebarOpen,
   onAiSidebarToggle,
+  onStarterTemplates,
   onShare,
   onSidebarToggle,
   projectName,
@@ -63,6 +66,16 @@ export function EditorNavbar({
             <Button aria-label="Share project" className="gap-2 px-3" onClick={onShare} size="default" variant="outline">
               <Share2 className="h-5 w-5" />
               <span>Share</span>
+            </Button>
+            <Button
+              aria-label="Open starter templates"
+              className="gap-2 px-3"
+              onClick={onStarterTemplates}
+              size="default"
+              variant="outline"
+            >
+              <LayoutTemplate className="h-5 w-5" />
+              <span>Templates</span>
             </Button>
             <Button
               aria-label={isAiSidebarOpen ? "Close AI sidebar" : "Open AI sidebar"}

@@ -50,4 +50,6 @@ export interface CanvasNodeData extends Record<string, unknown> {
 }
 
 export type CanvasNode = Node<CanvasNodeData, "canvasNode">;
-export type CanvasEdge = Edge<Record<string, never>, "canvasEdge">;
+export type CanvasEdge = Edge<Record<string, never>, "canvasEdge"> & {
+  label?: string;
+};

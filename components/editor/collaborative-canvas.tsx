@@ -1,12 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   ClientSideSuspense,
   LiveblocksProvider,
   RoomProvider,
+  useCanRedo,
+  useCanUndo,
   useErrorListener,
+  useRedo,
+  useUndo,
 } from "@liveblocks/react/suspense";
 import { Cursors, useLiveblocksFlow } from "@liveblocks/react-flow";
 import {
@@ -15,40 +19,52 @@ import {
   ConnectionMode,
   ConnectionLineType,
   MarkerType,
-  MiniMap,
   ReactFlowProvider,
   ReactFlow,
-  SmoothStepEdge,
+  type EdgeReplaceChange,
   type NodeAddChange,
+  type NodeProps,
+  type NodeReplaceChange,
   useReactFlow,
 } from "@xyflow/react";
 import "@liveblocks/react-flow/styles.css";
 import "@liveblocks/react-ui/styles.css";
 import "@xyflow/react/dist/style.css";
 
-import { CanvasNodeView } from "@/components/editor/canvas-node";
+import { CanvasEdgeContext, CanvasEdgeView } from "@/components/editor/canvas-edge";
+import { CanvasControls } from "@/components/editor/canvas-controls";
+import { CanvasNodeView, ShapeSurface } from "@/components/editor/canvas-node";
 import { ShapePanel } from "@/components/editor/shape-panel";
+import type { CanvasTemplate } from "@/components/editor/starter-templates";
+import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import {
   NODE_SHAPES,
+  NODE_COLORS,
   type CanvasEdge,
   type CanvasNode,
+  type CanvasNodeData,
   type NodeShape,
+  type NodeColor,
   type ShapeDragPayload,
 } from "@/types/canvas";
 
 interface CollaborativeCanvasProps {
+  onTemplateImported?: () => void;
   roomId: string;
+  templateToImport?: CanvasTemplate | null;
+}
+
+interface DragPreviewState {
+  payload: ShapeDragPayload;
+  x: number;
+  y: number;
 }
 
 const SHAPE_DRAG_MIME = "application/x-ghost-ai-shape";
 let nodeCounter = 0;
 
-const nodeTypes = {
-  canvasNode: CanvasNodeView,
-};
-
 const edgeTypes = {
-  canvasEdge: SmoothStepEdge,
+  canvasEdge: CanvasEdgeView,
 };
 
 const defaultEdgeOptions = {
@@ -60,6 +76,7 @@ const defaultEdgeOptions = {
   style: {
     stroke: "var(--text-secondary)",
     strokeWidth: 1.5,
+    strokeLinecap: "round" as const,
   },
   type: "canvasEdge" as const,
 };
@@ -132,30 +149,236 @@ function createNodeId(shape: NodeShape) {
   return `${shape}-${Date.now()}-${nodeCounter}`;
 }
 
-function SyncedCanvas() {
+interface FlowSurfaceProps {
+  onTemplateImported?: () => void;
+  templateToImport?: CanvasTemplate | null;
+}
+
+function SyncedCanvas({ onTemplateImported, templateToImport }: FlowSurfaceProps) {
   return (
     <ReactFlowProvider>
-      <FlowSurface />
+      <FlowSurface
+        onTemplateImported={onTemplateImported}
+        templateToImport={templateToImport}
+      />
     </ReactFlowProvider>
   );
 }
 
-function FlowSurface() {
+function FlowSurface({ onTemplateImported, templateToImport }: FlowSurfaceProps) {
+  const [dragPreview, setDragPreview] = useState<DragPreviewState | null>(
+    null,
+  );
+  const [editingEdgeId, setEditingEdgeId] = useState<string | null>(null);
+  const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
+  const transparentDragImageRef = useRef<HTMLDivElement | null>(null);
   const { edges, nodes, onConnect, onDelete, onEdgesChange, onNodesChange } =
     useLiveblocksFlow<CanvasNode, CanvasEdge>({
       edges: { initial: [] },
       nodes: { initial: [] },
       suspense: true,
     });
-  const { screenToFlowPosition } = useReactFlow<CanvasNode, CanvasEdge>();
+  const reactFlow = useReactFlow<CanvasNode, CanvasEdge>();
+  const { screenToFlowPosition } = reactFlow;
+  const undo = useUndo();
+  const redo = useRedo();
+  const canUndo = useCanUndo();
+  const canRedo = useCanRedo();
+  const nodesRef = useRef(nodes);
+  const edgesRef = useRef(edges);
+  const importedTemplateIdRef = useRef<string | null>(null);
+
+  useKeyboardShortcuts(reactFlow, undo, redo);
+
+  const handleZoomIn = useCallback(() => {
+    void reactFlow.zoomIn({ duration: 150 });
+  }, [reactFlow]);
+
+  const handleZoomOut = useCallback(() => {
+    void reactFlow.zoomOut({ duration: 150 });
+  }, [reactFlow]);
+
+  const handleFitView = useCallback(() => {
+    void reactFlow.fitView({ duration: 150 });
+  }, [reactFlow]);
+
+  useEffect(() => {
+    nodesRef.current = nodes;
+    edgesRef.current = edges;
+  }, [edges, nodes]);
+
+  useEffect(() => {
+    if (!templateToImport) {
+      importedTemplateIdRef.current = null;
+      return;
+    }
+
+    if (importedTemplateIdRef.current === templateToImport.id) {
+      return;
+    }
+
+    importedTemplateIdRef.current = templateToImport.id;
+    onNodesChange([
+      ...nodesRef.current.map((node) => ({ id: node.id, type: "remove" as const })),
+      ...templateToImport.nodes.map((node) => ({
+        item: {
+          ...node,
+          data: { ...node.data },
+          position: { ...node.position },
+          style: node.style ? { ...node.style } : undefined,
+        },
+        type: "add" as const,
+      })),
+    ]);
+    onEdgesChange([
+      ...edgesRef.current.map((edge) => ({ id: edge.id, type: "remove" as const })),
+      ...templateToImport.edges.map((edge) => ({
+        item: { ...edge },
+        type: "add" as const,
+      })),
+    ]);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        void reactFlow.fitView({ duration: 200, padding: 0.2 });
+      });
+    });
+    onTemplateImported?.();
+  }, [onNodesChange, onEdgesChange, onTemplateImported, reactFlow, templateToImport]);
+
+  const replaceNodeData = useCallback(
+    (nodeId: string, dataUpdate: Partial<CanvasNodeData>) => {
+      const node = nodesRef.current.find((currentNode) => currentNode.id === nodeId);
+
+      if (!node) {
+        return;
+      }
+
+      const change: NodeReplaceChange<CanvasNode> = {
+        id: nodeId,
+        item: {
+          ...node,
+          data: {
+            ...node.data,
+            ...dataUpdate,
+          },
+        },
+        type: "replace",
+      };
+
+      onNodesChange([change]);
+    },
+    [onNodesChange],
+  );
+
+  const handleColorChange = useCallback(
+    (nodeId: string, color: NodeColor) => {
+      replaceNodeData(nodeId, { color });
+    },
+    [replaceNodeData],
+  );
+
+  const handleLabelChange = useCallback(
+    (nodeId: string, label: string) => {
+      replaceNodeData(nodeId, { label });
+    },
+    [replaceNodeData],
+  );
+
+  const handleEdgeLabelChange = useCallback(
+    (edgeId: string, label: string) => {
+      const edge = edgesRef.current.find((currentEdge) => currentEdge.id === edgeId);
+
+      if (!edge) {
+        return;
+      }
+
+      const change: EdgeReplaceChange<CanvasEdge> = {
+        id: edgeId,
+        item: {
+          ...edge,
+          label,
+        },
+        type: "replace",
+      };
+
+      onEdgesChange([change]);
+    },
+    [onEdgesChange],
+  );
+
+  const handleEdgeMouseEnter = useCallback(
+    (_event: React.MouseEvent, edge: CanvasEdge) => {
+      setHoveredEdgeId(edge.id);
+    },
+    [],
+  );
+
+  const handleEdgeMouseLeave = useCallback(
+    (_event: React.MouseEvent, edge: CanvasEdge) => {
+      setHoveredEdgeId((currentEdgeId) =>
+        currentEdgeId === edge.id ? null : currentEdgeId,
+      );
+    },
+    [],
+  );
+
+  const handleEdgeDoubleClick = useCallback(
+    (_event: React.MouseEvent, edge: CanvasEdge) => {
+      setEditingEdgeId(edge.id);
+    },
+    [],
+  );
+
+  const handleStopEdgeEditing = useCallback((edgeId: string) => {
+    setEditingEdgeId((currentEdgeId) =>
+      currentEdgeId === edgeId ? null : currentEdgeId,
+    );
+  }, []);
+
+  const edgeContextValue = useMemo(
+    () => ({
+      editingEdgeId,
+      hoveredEdgeId,
+      onLabelChange: handleEdgeLabelChange,
+      onStartEditing: setEditingEdgeId,
+      onStopEditing: handleStopEdgeEditing,
+    }),
+    [editingEdgeId, handleEdgeLabelChange, handleStopEdgeEditing, hoveredEdgeId],
+  );
+
+  const nodeTypes = useMemo(
+    () => ({
+      canvasNode: (props: NodeProps<CanvasNode>) => (
+        <CanvasNodeView
+          {...props}
+          onColorChange={handleColorChange}
+          onLabelChange={handleLabelChange}
+        />
+      ),
+    }),
+    [handleColorChange, handleLabelChange],
+  );
+
+  const clearDragPreview = () => {
+    setDragPreview(null);
+
+    transparentDragImageRef.current?.remove();
+    transparentDragImageRef.current = null;
+  };
 
   const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.dataTransfer.dropEffect = "copy";
+    setDragPreview((current) =>
+      current
+        ? { ...current, x: event.clientX, y: event.clientY }
+        : current,
+    );
   };
 
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
+    clearDragPreview();
 
     const rawPayload = event.dataTransfer.getData(SHAPE_DRAG_MIME);
     const payload = parseShapePayload(rawPayload);
@@ -193,10 +416,20 @@ function FlowSurface() {
   ) => {
     event.dataTransfer.effectAllowed = "copy";
     event.dataTransfer.setData(SHAPE_DRAG_MIME, JSON.stringify(payload));
+    const transparentDragImage = document.createElement("div");
+    transparentDragImage.style.height = "1px";
+    transparentDragImage.style.opacity = "0";
+    transparentDragImage.style.position = "fixed";
+    transparentDragImage.style.width = "1px";
+    document.body.appendChild(transparentDragImage);
+    transparentDragImageRef.current = transparentDragImage;
+    event.dataTransfer.setDragImage(transparentDragImage, 0, 0);
+    setDragPreview({ payload, x: event.clientX, y: event.clientY });
   };
 
   return (
-    <ReactFlow<CanvasNode, CanvasEdge>
+    <CanvasEdgeContext.Provider value={edgeContextValue}>
+      <ReactFlow<CanvasNode, CanvasEdge>
       className="bg-base"
       connectionMode={ConnectionMode.Loose}
       connectionLineStyle={{
@@ -215,6 +448,9 @@ function FlowSurface() {
       onConnect={onConnect}
       onDelete={onDelete}
       onDragOver={handleDragOver}
+      onEdgeDoubleClick={handleEdgeDoubleClick}
+      onEdgeMouseEnter={handleEdgeMouseEnter}
+      onEdgeMouseLeave={handleEdgeMouseLeave}
       onDrop={handleDrop}
       onEdgesChange={onEdgesChange}
       onNodesChange={onNodesChange}
@@ -225,20 +461,43 @@ function FlowSurface() {
         size={1.5}
         variant={BackgroundVariant.Dots}
       />
-      <MiniMap
-        nodeColor="var(--accent-primary)"
-        style={{
-          backgroundColor: "var(--bg-surface)",
-          border: "1px solid var(--border-default)",
-        }}
-      />
       <Cursors />
-      <ShapePanel onDragStart={handleShapeDragStart} />
-    </ReactFlow>
+      {dragPreview ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed z-20 opacity-60"
+          style={{
+            height: dragPreview.payload.size.height,
+            left: dragPreview.x + 12,
+            top: dragPreview.y + 12,
+            width: dragPreview.payload.size.width,
+          }}
+        >
+          <ShapeSurface
+            color={NODE_COLORS.neutral}
+            shape={dragPreview.payload.shape}
+          />
+        </div>
+      ) : null}
+      <CanvasControls
+        canRedo={canRedo}
+        canUndo={canUndo}
+        onFitView={handleFitView}
+        onRedo={redo}
+        onUndo={undo}
+        onZoomIn={handleZoomIn}
+        onZoomOut={handleZoomOut}
+      />
+      <ShapePanel
+        onDragEnd={clearDragPreview}
+        onDragStart={handleShapeDragStart}
+      />
+      </ReactFlow>
+    </CanvasEdgeContext.Provider>
   );
 }
 
-function CollaborativeRoom() {
+function CollaborativeRoom({ onTemplateImported, templateToImport }: FlowSurfaceProps) {
   const [hasConnectionError, setHasConnectionError] = useState(false);
 
   useErrorListener((error) => {
@@ -253,12 +512,19 @@ function CollaborativeRoom() {
 
   return (
     <ClientSideSuspense fallback={<CanvasLoading />}>
-      <SyncedCanvas />
+      <SyncedCanvas
+        onTemplateImported={onTemplateImported}
+        templateToImport={templateToImport}
+      />
     </ClientSideSuspense>
   );
 }
 
-export function CollaborativeCanvas({ roomId }: CollaborativeCanvasProps) {
+export function CollaborativeCanvas({
+  onTemplateImported,
+  roomId,
+  templateToImport,
+}: CollaborativeCanvasProps) {
   return (
     <div className="h-full w-full">
       <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
@@ -266,7 +532,10 @@ export function CollaborativeCanvas({ roomId }: CollaborativeCanvasProps) {
           id={roomId}
           initialPresence={{ cursor: null, isThinking: false }}
         >
-          <CollaborativeRoom />
+          <CollaborativeRoom
+            onTemplateImported={onTemplateImported}
+            templateToImport={templateToImport}
+          />
         </RoomProvider>
       </LiveblocksProvider>
     </div>

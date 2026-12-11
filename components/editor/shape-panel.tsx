@@ -28,9 +28,10 @@ interface ShapePanelProps {
     event: React.DragEvent<HTMLButtonElement>,
     payload: ShapeDragPayload,
   ) => void;
+  onDragEnd: () => void;
 }
 
-export function ShapePanel({ onDragStart }: ShapePanelProps) {
+export function ShapePanel({ onDragEnd, onDragStart }: ShapePanelProps) {
   return (
     <div className="pointer-events-auto absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-surface-border bg-surface/95 p-2 shadow-2xl backdrop-blur">
       {NODE_SHAPES.map((shape) => {
@@ -49,6 +50,7 @@ export function ShapePanel({ onDragStart }: ShapePanelProps) {
                 size: NODE_DEFAULT_SIZES[shape],
               })
             }
+            onDragEnd={onDragEnd}
             title={label}
             type="button"
           >

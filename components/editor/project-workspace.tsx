@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Bot, Sparkles } from "lucide-react";
 
 import { CollaborativeCanvas } from "@/components/editor/collaborative-canvas";
+import { CANVAS_TEMPLATES, type CanvasTemplate } from "@/components/editor/starter-templates";
+import { StarterTemplatesModal } from "@/components/editor/starter-templates-modal";
 import { ProjectDialogs } from "@/components/editor/project-dialogs";
 import { EditorNavbar } from "@/components/editor/editor-navbar";
 import { ProjectSidebar } from "@/components/editor/project-sidebar";
@@ -29,6 +31,8 @@ export function ProjectWorkspace({
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState(true);
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
+  const [isStarterTemplatesOpen, setIsStarterTemplatesOpen] = useState(false);
+  const [templateToImport, setTemplateToImport] = useState<CanvasTemplate | null>(null);
   const projectActions = useProjectActions();
 
   return (
@@ -38,6 +42,7 @@ export function ProjectWorkspace({
         isSidebarOpen={isSidebarOpen}
         onAiSidebarToggle={() => setIsAiSidebarOpen((isOpen) => !isOpen)}
         onShare={() => setIsShareDialogOpen(true)}
+        onStarterTemplates={() => setIsStarterTemplatesOpen(true)}
         onSidebarToggle={() => setIsSidebarOpen((isOpen) => !isOpen)}
         projectName={projectName}
         workspaceMode
@@ -58,7 +63,11 @@ export function ProjectWorkspace({
           aria-label="Architecture canvas"
           className="relative min-w-0 flex-1 overflow-hidden rounded-2xl border border-surface-border"
         >
-          <CollaborativeCanvas roomId={roomId} />
+          <CollaborativeCanvas
+            onTemplateImported={() => setTemplateToImport(null)}
+            roomId={roomId}
+            templateToImport={templateToImport}
+          />
         </main>
         {isAiSidebarOpen && (
           <aside
@@ -99,6 +108,12 @@ export function ProjectWorkspace({
         open={isShareDialogOpen}
         projectId={roomId}
         projectName={projectName}
+      />
+      <StarterTemplatesModal
+        onImport={setTemplateToImport}
+        onOpenChange={setIsStarterTemplatesOpen}
+        open={isStarterTemplatesOpen}
+        templates={CANVAS_TEMPLATES}
       />
     </div>
   );

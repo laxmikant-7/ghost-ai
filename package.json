@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "dev:trigger": "npx trigger.dev@4.8.10 dev",
+    "dev:trigger": "npx trigger.dev@4.9.7 dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -21,7 +21,7 @@
     "@liveblocks/react-ui": "^3.25.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "@trigger.dev/sdk": "^4.8.10",
+    "@trigger.dev/sdk": "4.9.7",
     "@vercel/blob": "^2.9.0",
     "@xyflow/react": "^12.12.1",
     "class-variance-authority": "^0.7.1",
@@ -37,7 +37,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@trigger.dev/build": "^4.8.10",
+    "@trigger.dev/build": "4.9.7",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",

@@ -12,6 +12,7 @@ export default defineConfig({
   dirs: ["./trigger"],
   maxDuration: 3600,
   project: projectRef,
+  runtime: "node",
   retries: {
     default: {
       factor: 2,

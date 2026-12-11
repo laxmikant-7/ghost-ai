@@ -48,7 +48,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Autosave correctness fix: debounced canvas snapshots now serialize through a save queue so stale in-flight requests cannot mark newer edits as saved in the active editor.
 - User guide: added a navbar guide dialog covering project navigation, canvas editing, keyboard shortcuts, selection/deletion, templates, autosave, collaboration, and the current AI/Specs workspace state.
 - User guide visual refinement: widened the guide dialog, added a responsive spacious card layout, improved section hierarchy, and added topic chips and keyboard-key styling.
-- Trigger.dev setup: installed the v4.8.10 SDK and build package, added environment-driven project configuration, a `hello-world` smoke task, the `dev:trigger` script, local-state ignore rules, and setup documentation.
+- Trigger.dev setup: installed the matching v4.9.7 SDK and build package, added environment-driven project configuration, a `hello-world` smoke task, the `dev:trigger` script, local-state ignore rules, and setup documentation.
 
 ## In Progress
 

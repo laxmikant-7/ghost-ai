@@ -4,7 +4,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Editor foundation
+- Editor foundation and collaboration infrastructure
 
 ## Current Goal
 
@@ -29,6 +29,11 @@ Update this file whenever the current phase, active feature, or implementation s
 - Editor home wiring: replaced mock project state with server-loaded owned/shared projects, added API-backed create/rename/delete actions, room ID preview, project navigation, refresh behavior, and active-workspace redirect handling.
 - Workspace shell: added the server-protected `/editor/[roomId]` route, Clerk owner/collaborator access helper, access-denied state, project-aware navbar, active-room sidebar highlighting, canvas placeholder, and AI sidebar placeholder.
 - Share dialog: added owner-managed collaborator listing, email invitations, removals, Clerk name/avatar enrichment with email fallback, read-only collaborator access, and temporary project-link copy feedback.
+- Liveblocks setup: added typed Presence and UserMeta definitions, a cached server client, deterministic cursor colors, and the authenticated project-room token endpoint.
+- Base collaborative canvas: replaced the workspace placeholder with a Liveblocks provider, room provider, suspense/error states, synced React Flow nodes and edges, cursors, minimap, loose connections, fit-to-view, and a dot-pattern background.
+- Shape panel: added a bottom-center draggable shape toolbar, validated shape-and-size payloads, shared drop-created nodes with generated IDs and default data, and a basic bordered canvas-node renderer.
+- Canvas shape rendering fix: the custom node renderer now uses persisted shape data for distinct rectangle, diamond, circle, pill, cylinder, and hexagon visuals.
+- Connection UX refinement: configured smooth-step shared edges with muted arrowheads, a restrained cyan active connection line, and a larger invisible edge hit area.
 
 ## In Progress
 
@@ -36,12 +41,13 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- Add the collaborative canvas inside the workspace shell.
+- Await the next feature specification.
 
 ## Open Questions
 
 - `NEXT_PUBLIC_CLERK_SIGN_IN_URL` and `NEXT_PUBLIC_CLERK_SIGN_UP_URL` are not currently configured. The auth routes safely fall back to `/sign-in` and `/sign-up`; add the existing deployment values when they become available.
 - Project data and dialog mutations are intentionally mock-only for this feature unit; API and persistence integration are deferred.
+- `LIVEBLOCKS_SECRET_KEY` must be provided in the runtime environment before the Liveblocks auth endpoint can issue room tokens.
 
 ## Architecture Decisions
 
@@ -56,8 +62,10 @@ Update this file whenever the current phase, active feature, or implementation s
 - The editor home loads project lists in the server page; client code is limited to dialog mutations, navigation, and refreshes.
 - Project IDs are used as workspace route and future Liveblocks room identifiers; room previews use a slugified name with a short unique suffix.
 - Workspace access is resolved server-side from the Clerk user ID and primary email against project ownership or collaborator email.
-- The workspace shell intentionally contains no Liveblocks, canvas, AI chat, or sharing behavior until those feature units are specified.
+- The workspace page remains server-side; `CollaborativeCanvas` is the client boundary for Liveblocks and React Flow, receiving the project room ID as a serializable prop.
+- Shape drops use React Flow screen-to-canvas coordinate conversion and the Liveblocks Flow node-add change, so new nodes are shared room state.
 - Collaborator records remain email-based; Clerk Backend API data enriches display names and avatars without introducing a local user table.
+- Liveblocks room IDs are project IDs. Rooms are private by default, and the authenticated endpoint grants a verified project member write access for that room.
 - Share invite/remove mutations require project ownership server-side; collaborator sessions can only read the collaborator list.
 
 ## Session Notes
@@ -79,3 +87,9 @@ Update this file whenever the current phase, active feature, or implementation s
 - Workspace visual refresh: aligned the project workspace shell with the reference layout using a three-column rounded panel design, grid canvas background, compact project navbar actions, cyan primary buttons, and a structured AI Copilot placeholder.
 - Workspace navbar refinement: removed the redundant panel toggle glyph from the AI button while preserving its toggle behavior.
 - PostgreSQL SSL configuration: made `sslmode=verify-full` explicit in local environment URLs to avoid the upcoming `pg` SSL-mode alias warning.
+- Liveblocks setup validation: ESLint, TypeScript, and the production build pass with network access; the sandbox-only build attempt remains blocked by the existing Google Fonts fetch.
+- Base collaborative canvas validation: ESLint, TypeScript, diff checks, and the production build pass with network access.
+- Shape panel validation: ESLint, TypeScript, diff checks, and the production build pass with network access.
+- Liveblocks auth payload fix: aligned the endpoint with the installed client’s `{ room }` request field while retaining `{ roomId }` compatibility.
+- Canvas shape rendering validation: ESLint and TypeScript pass after adding palette-backed CSS and inline SVG shape surfaces.
+- Connection UX validation: ESLint and TypeScript pass after configuring React Flow smooth-step edge and connection-line styling.

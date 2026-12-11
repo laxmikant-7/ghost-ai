@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Bot, Compass, Sparkles } from "lucide-react";
+import { Bot, Sparkles } from "lucide-react";
 
+import { CollaborativeCanvas } from "@/components/editor/collaborative-canvas";
 import { ProjectDialogs } from "@/components/editor/project-dialogs";
 import { EditorNavbar } from "@/components/editor/editor-navbar";
 import { ProjectSidebar } from "@/components/editor/project-sidebar";
@@ -54,22 +55,10 @@ export function ProjectWorkspace({
           workspaceMode
         />
         <main
-          aria-label="Architecture canvas placeholder"
-          className="workspace-grid relative flex min-w-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-surface-border px-6"
+          aria-label="Architecture canvas"
+          className="relative min-w-0 flex-1 overflow-hidden rounded-2xl border border-surface-border"
         >
-          <div className="max-w-3xl text-center">
-            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl border border-subtle-border bg-surface/80 shadow-2xl">
-              <Compass className="h-10 w-10 text-brand" />
-            </div>
-            <p className="mt-7 text-xs font-medium uppercase tracking-[0.3em] text-copy-muted">Workspace shell</p>
-            <h1 className="mt-5 text-3xl font-medium tracking-tight text-copy-primary md:text-4xl">
-              Canvas and collaboration tooling land here next.
-            </h1>
-            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-copy-muted">
-              This room is ready for the shared architecture canvas, durable AI workflows, and real-time presence. For now, the shell is wired with project context and navigation only.
-            </p>
-            <p className="mt-6 font-mono text-xs text-copy-faint">Room: {roomId}</p>
-          </div>
+          <CollaborativeCanvas roomId={roomId} />
         </main>
         {isAiSidebarOpen && (
           <aside

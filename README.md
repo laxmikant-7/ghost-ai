@@ -55,8 +55,10 @@ CLERK_REQUIRE_LIVE_KEYS=true
 
 Create the live keys in the Clerk production instance and add the deployed
 application URL to Clerk's allowed origins and redirect settings. The app rejects
-test keys when `NODE_ENV=production` so a development Clerk instance cannot be
-deployed accidentally. Copy `.env.example` as a starting point for local setup.
+test keys whenever `CLERK_REQUIRE_LIVE_KEYS=true`; Vercel production builds also
+print a warning when test keys are configured. Set that flag in the Production
+environment so a development Clerk instance cannot serve real users accidentally.
+Copy `.env.example` as a starting point for local setup.
 
 ## Trigger.dev
 

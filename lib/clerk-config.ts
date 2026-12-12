@@ -9,6 +9,8 @@ interface ClerkConfig {
   signUpPath: string;
 }
 
+let hasWarnedAboutProductionClerkKeys = false;
+
 function getRequiredEnv(name: string) {
   const value = process.env[name]?.trim();
 
@@ -36,16 +38,25 @@ export function getClerkConfig(): ClerkConfig {
   const signInPath = getPath(signInUrl, "/sign-in");
   const signUpPath = getPath(signUpUrl, "/sign-up");
 
-  const requiresLiveKeys =
-    process.env.CLERK_REQUIRE_LIVE_KEYS === "true" ||
-    process.env.VERCEL_ENV === "production";
+  const hasLiveKeys =
+    publishableKey.startsWith("pk_live_") && secretKey.startsWith("sk_live_");
+  const requiresLiveKeys = process.env.CLERK_REQUIRE_LIVE_KEYS === "true";
 
-  if (requiresLiveKeys) {
-    if (!publishableKey.startsWith("pk_live_") || !secretKey.startsWith("sk_live_")) {
-      throw new Error(
-        "Production Clerk requires live keys. Configure pk_live_ and sk_live_ credentials from the Clerk production instance, or use test keys only in local development.",
-      );
-    }
+  if (requiresLiveKeys && !hasLiveKeys) {
+    throw new Error(
+      "Production Clerk requires live keys. Configure pk_live_ and sk_live_ credentials from the Clerk production instance, or use test keys only in local development.",
+    );
+  }
+
+  if (
+    process.env.VERCEL_ENV === "production" &&
+    !hasLiveKeys &&
+    !hasWarnedAboutProductionClerkKeys
+  ) {
+    hasWarnedAboutProductionClerkKeys = true;
+    console.warn(
+      "Vercel Production is using Clerk test keys. Set pk_live_/sk_live_ keys and CLERK_REQUIRE_LIVE_KEYS=true before serving real users.",
+    );
   }
 
   return {

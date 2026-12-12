@@ -1,7 +1,7 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 
 import { EditorWorkspace } from "@/components/editor/editor-workspace";
-import { getProjectLists } from "@/lib/project-data";
+import { getProjectLists } from "@/lib/projects/data";
 
 export default async function EditorPage() {
   const { userId } = await auth();

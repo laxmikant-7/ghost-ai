@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { ProjectSummary } from "@/lib/project-data";
+import type { ProjectSummary } from "@/lib/projects/data";
 
 interface ProjectSidebarProps {
   activeProjectId?: string;

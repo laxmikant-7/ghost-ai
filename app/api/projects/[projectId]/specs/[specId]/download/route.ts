@@ -1,6 +1,6 @@
 import { get } from "@vercel/blob";
 
-import { getCurrentClerkIdentity, getProjectAccess } from "@/lib/project-access";
+import { getCurrentClerkIdentity, getProjectAccess } from "@/lib/projects/access";
 import { prisma } from "@/lib/prisma";
 
 interface DownloadRouteContext {

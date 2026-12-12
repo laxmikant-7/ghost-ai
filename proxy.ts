@@ -1,6 +1,6 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 
-import { getClerkConfig } from "@/lib/clerk-config";
+import { getClerkConfig } from "@/lib/config/clerk";
 
 const { signInPath, signUpPath } = getClerkConfig();
 

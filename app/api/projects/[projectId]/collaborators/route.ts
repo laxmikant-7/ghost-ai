@@ -1,11 +1,11 @@
 import { auth } from "@clerk/nextjs/server";
 
-import { getProjectCollaborators } from "@/lib/project-collaborators";
+import { getProjectCollaborators } from "@/lib/projects/collaborators";
 import {
   getCurrentClerkIdentity,
   getProjectAccess,
   normalizeEmail,
-} from "@/lib/project-access";
+} from "@/lib/projects/access";
 import { prisma } from "@/lib/prisma";
 
 interface ProjectRouteContext {

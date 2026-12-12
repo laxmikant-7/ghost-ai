@@ -2,8 +2,8 @@ import { auth as triggerAuth, tasks } from "@trigger.dev/sdk";
 import { auth } from "@clerk/nextjs/server";
 
 import { prisma } from "@/lib/prisma";
-import { getCurrentClerkIdentity, getProjectAccess } from "@/lib/project-access";
-import { getTriggerConfigurationError } from "@/lib/trigger-config";
+import { getCurrentClerkIdentity, getProjectAccess } from "@/lib/projects/access";
+import { getTriggerConfigurationError } from "@/lib/config/trigger";
 import type { designAgent } from "@/trigger/design-agent";
 
 function unauthorizedResponse() {

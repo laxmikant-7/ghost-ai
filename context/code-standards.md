@@ -43,7 +43,11 @@
 
 ## File Organization
 
-- `lib/` — shared infrastructure: Prisma client, auth helpers, utilities.
+- `lib/config/` — provider and environment configuration.
+- `lib/projects/` — project access control, project queries, and collaborator services.
+- `lib/ai/` — AI request/task contracts and validation schemas.
+- `lib/prisma.ts`, `lib/liveblocks.ts`, `lib/utils.ts` — shared infrastructure entry points.
+- Root `lib/*.ts` compatibility files — re-exports only; do not add new business logic here.
 - `trigger/` — all durable background tasks and AI workflows.
 - `components/` — UI composition only; no business logic.
 - `app/api/` — route handlers for auth, triggering, and persistence.

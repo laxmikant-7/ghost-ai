@@ -1,4 +1,14 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ghost AI
+
+Ghost AI is a collaborative architecture workspace. Users create projects,
+draw software architecture on a React Flow canvas, invite collaborators with
+view/edit access, ask an AI agent to update the canvas, and generate downloadable
+technical specifications.
+
+The complete interview-ready project guide is in [`report.md`](./report.md).
+
+This application is built with Next.js, TypeScript, Clerk, Prisma/PostgreSQL,
+Liveblocks, React Flow, Trigger.dev, Google Gemini, and Vercel Blob.
 
 ## Getting Started
 
@@ -63,8 +73,8 @@ Copy `.env.example` as a starting point for local setup.
 ## Trigger.dev
 
 Trigger.dev is configured for durable background tasks in the `trigger/` directory.
-The repository includes a `hello-world` smoke task so the worker setup can be checked
-before adding the AI generation and specification workflows.
+The worker contains the `design-agent` and `generate-spec` tasks used by the
+application.
 
 1. The project is configured for project reference `proj_ecmkvzvydrarvxewwujj`.
 2. Add a Development API key to `.env.local`:
@@ -95,4 +105,6 @@ npm run dev
 npm run dev:trigger
 ```
 
-The worker should register `hello-world` in the Trigger.dev development dashboard.
+The worker should register `design-agent` and `generate-spec` in the development
+dashboard. See [`report.md`](./report.md) for the system design, API contract,
+data model, workflows, deployment notes, and interview questions.

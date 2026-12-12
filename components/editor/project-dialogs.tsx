@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ProjectDialog } from "@/hooks/use-project-actions";
-import type { ProjectSummary } from "@/lib/project-data";
+import type { ProjectSummary } from "@/lib/projects/data";
 
 interface ProjectDialogsProps {
   activeDialog: ProjectDialog;

@@ -3,7 +3,7 @@ import { dark } from "@clerk/ui/themes";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-import { getClerkConfig } from "@/lib/clerk-config";
+import { getClerkConfig } from "@/lib/config/clerk";
 import "./globals.css";
 
 const geistSans = Geist({

@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 
 import { AccessDenied } from "@/components/editor/access-denied";
 import { ProjectWorkspace } from "@/components/editor/project-workspace";
-import { getProjectLists } from "@/lib/project-data";
-import { getCurrentClerkIdentity, getProjectAccess } from "@/lib/project-access";
+import { getProjectLists } from "@/lib/projects/data";
+import { getCurrentClerkIdentity, getProjectAccess } from "@/lib/projects/access";
 
 interface ProjectWorkspacePageProps {
   params: Promise<{ roomId: string }>;

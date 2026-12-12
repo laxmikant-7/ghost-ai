@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { CollaboratorSummary } from "@/lib/project-collaborators";
-import type { ProjectMemberAccess } from "@/lib/project-access";
+import type { CollaboratorSummary } from "@/lib/projects/collaborators";
+import type { ProjectMemberAccess } from "@/lib/projects/access";
 
 interface ShareDialogProps {
   canEdit: boolean;

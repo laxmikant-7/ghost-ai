@@ -16,10 +16,29 @@
 
 - `app/api` — Authenticated request handlers: input validation, ownership checks, task triggering, and persistence.
 - `trigger` — Long-running background jobs: AI design generation and spec generation.
-- `lib` — Shared infrastructure: Prisma client, access control helpers, and utilities.
+- `lib` — Shared server/domain modules. Configuration lives in `lib/config`, project
+  access and query services live in `lib/projects`, AI contracts live in `lib/ai`,
+  and infrastructure entry points such as Prisma and Liveblocks remain at the
+  root of `lib`. Small root files re-export moved modules to preserve compatibility
+  with existing imports.
 - `components` — UI composition: canvas surfaces, sidebars, dialogs, and interactive elements.
 - `prisma` — Database schema and generated client output.
 - `data` — Legacy local directory. Not used for new artifacts.
+
+### Shared module boundaries
+
+- `lib/config` — environment validation and provider configuration (Clerk and Trigger).
+- `lib/projects/access.ts` — identity, project membership, and view/edit authorization.
+- `lib/projects/data.ts` — project list queries and project summary contracts.
+- `lib/projects/collaborators.ts` — collaborator queries and enriched collaborator data.
+- `lib/ai/spec-generation.ts` — request/task schemas shared by routes and Trigger tasks.
+- `lib/prisma.ts` — lazy Prisma singleton for web requests and Trigger indexing compatibility.
+- `lib/liveblocks.ts` — server Liveblocks client and room authorization support.
+
+The root compatibility facades (`lib/project-access.ts`, `lib/project-data.ts`,
+`lib/project-collaborators.ts`, `lib/spec-generation.ts`, `lib/clerk-config.ts`,
+and `lib/trigger-config.ts`) intentionally contain re-exports only. New code should
+import from the domain path; the facades avoid a breaking change for older callers.
 
 ## Storage Model
 

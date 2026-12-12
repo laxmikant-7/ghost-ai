@@ -1,7 +1,7 @@
 import { currentUser } from "@clerk/nextjs/server";
 
 import { getCursorColor, getLiveblocksClient } from "@/lib/liveblocks";
-import { getCurrentClerkIdentity, getProjectAccess } from "@/lib/project-access";
+import { getCurrentClerkIdentity, getProjectAccess } from "@/lib/projects/access";
 
 function invalidBodyResponse() {
   return Response.json({ error: "Invalid request body" }, { status: 400 });

@@ -3,7 +3,7 @@
 import { useRouter, usePathname } from "next/navigation";
 import { useState } from "react";
 
-import type { ProjectSummary } from "@/lib/project-data";
+import type { ProjectSummary } from "@/lib/projects/data";
 
 export type ProjectDialog = "create" | "rename" | "delete" | null;
 

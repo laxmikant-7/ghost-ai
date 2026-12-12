@@ -6,7 +6,7 @@ import { put } from "@vercel/blob";
 import {
   specGenerationTaskSchema,
   type SpecGenerationTaskPayload,
-} from "@/lib/spec-generation";
+} from "@/lib/ai/spec-generation";
 
 const googleProvider = createGoogle({
   apiKey:

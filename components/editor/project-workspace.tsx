@@ -13,7 +13,7 @@ import { EditorNavbar } from "@/components/editor/editor-navbar";
 import { ProjectSidebar } from "@/components/editor/project-sidebar";
 import { ShareDialog } from "@/components/editor/share-dialog";
 import { useProjectActions } from "@/hooks/use-project-actions";
-import type { ProjectSummary } from "@/lib/project-data";
+import type { ProjectSummary } from "@/lib/projects/data";
 import type { CanvasSaveStatus } from "@/hooks/use-canvas-autosave";
 import type { CanvasEdge, CanvasNode } from "@/types/canvas";
 

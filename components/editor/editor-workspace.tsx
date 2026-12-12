@@ -8,7 +8,7 @@ import { EditorNavbar } from "@/components/editor/editor-navbar";
 import { ProjectSidebar } from "@/components/editor/project-sidebar";
 import { Button } from "@/components/ui/button";
 import { useProjectActions } from "@/hooks/use-project-actions";
-import type { ProjectSummary } from "@/lib/project-data";
+import type { ProjectSummary } from "@/lib/projects/data";
 
 interface EditorWorkspaceProps {
   ownedProjects: ProjectSummary[];

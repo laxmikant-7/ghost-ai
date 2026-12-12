@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- Implement canvas autosave and saved-state loading for collaborative project workspaces.
+- Keep the Trigger-backed design agent reliable when Gemini returns semantically valid but non-canonical canvas enum values.
 
 ## Completed
 
@@ -27,6 +27,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Environment configuration: consolidated the existing Clerk variables and a replaceable local PostgreSQL `DATABASE_URL` into the ignored `.env` file.
 - Project APIs: added authenticated list/create/rename/delete route handlers backed by Prisma, with Clerk owner checks and consistent `401`, `403`, `404`, and `400` responses.
 - Editor home wiring: replaced mock project state with server-loaded owned/shared projects, added API-backed create/rename/delete actions, room ID preview, project navigation, refresh behavior, and active-workspace redirect handling.
+- Project list hierarchy refinement: removed internal CUID/room identifiers from project cards and replaced them with stable personal/shared workspace labels; identifiers remain available only in the creation preview where they have operational context.
 - Workspace shell: added the server-protected `/editor/[roomId]` route, Clerk owner/collaborator access helper, access-denied state, project-aware navbar, active-room sidebar highlighting, canvas placeholder, and AI sidebar placeholder.
 - Share dialog: added owner-managed collaborator listing, email invitations, removals, Clerk name/avatar enrichment with email fallback, read-only collaborator access, and temporary project-link copy feedback.
 - Liveblocks setup: added typed Presence and UserMeta definitions, a cached server client, deterministic cursor colors, and the authenticated project-room token endpoint.
@@ -48,8 +49,24 @@ Update this file whenever the current phase, active feature, or implementation s
 - Autosave correctness fix: debounced canvas snapshots now serialize through a save queue so stale in-flight requests cannot mark newer edits as saved in the active editor.
 - User guide: added a navbar guide dialog covering project navigation, canvas editing, keyboard shortcuts, selection/deletion, templates, autosave, collaboration, and the current AI/Specs workspace state.
 - User guide visual refinement: widened the guide dialog, added a responsive spacious card layout, improved section hierarchy, and added topic chips and keyboard-key styling.
-- Trigger.dev setup: installed the latest matching v4.9.7 SDK, build package, and CLI, configured project `proj_ecmkvzvydrarvxewwujj`, added the `src/trigger/hello-world` smoke task, the `dev:trigger` script, local-state ignore rules, and setup documentation.
+- Trigger.dev setup: installed the latest matching v4.9.7 SDK, build package, and CLI, configured project `proj_ecmkvzvydrarvxewwujj`, added the `trigger/hello-world` smoke task, the `dev:trigger` script, local-state ignore rules, and setup documentation.
+- Trigger task layout correction: moved the smoke task and design agent into the root `trigger/` directory required by the feature specifications, updated Trigger discovery, and updated all application and documentation references.
 - Trigger CLI reliability fix: installed the matching CLI locally and use its `trigger` binary so development and login no longer depend on a corrupted `npx` cache directory.
+- Design agent backend wiring: added the `TaskRun` Prisma model and migration, authenticated design-task trigger route, run-ownership token route, and minimal `design-agent` Trigger.dev task with prompt and room context echoing.
+- Full design agent: added Gemini structured action planning, Liveblocks Flow mutations for all requested node/edge actions, shared AI status messages, ephemeral Ghost AI presence, prompt submission, and error cleanup.
+- Shared AI presence state: added the typed `ai-status-feed`, validated feed messages, shared AI thinking state in the sidebar, generation-aware input controls, and thinking spinners in live cursor badges.
+- Sidebar chat feed: added the room-scoped `ai-chat` feed, validated sender/role/content/timestamp messages, ordered rendering with sender and time, successful-send clearing, and inline send errors without triggering AI tasks.
+- Design-agent frontend wiring: submits prompts through the existing design route, tracks scoped Trigger runs with `useRealtimeRun`, shows active status-feed progress, and publishes final or error AI messages to `ai-chat`.
+- Design-agent start failure fix: applied the pending `20261211120000_add_task_runs` migration to the configured PostgreSQL database so design requests can persist run ownership and return their scoped realtime token.
+- Design-agent start diagnostics: the design route now logs failed startup details server-side and returns the underlying development error instead of hiding every startup failure behind one generic message.
+- Trigger credential validation: diagnosed the startup ByteString error as a masked non-ASCII `TRIGGER_SECRET_KEY` in `.env.local`; the design route now rejects malformed credentials with an actionable message before making the Trigger request.
+- Gemini structured-output reliability fix: disabled provider-side schema transmission for the design agent because the nested action union exceeds Gemini's schema state limit; the AI SDK still validates the generated JSON locally.
+- Gemini schema bypass hardening: switched the design agent to schema-free JSON output and explicit local Zod validation, ensuring the complex action schema is never sent to Gemini.
+- Node 24/26 localStorage warning cleanup: run Next.js and Trigger.dev scripts with a project-local `--localstorage-file` so the experimental warning does not appear as a worker error.
+- Spec UI integration: replaced the Specs placeholder with a compact project-spec metadata list, selected-spec Markdown preview dialog, and secure download actions in the AI sidebar; preview content is fetched through the existing download route and rendered with `marked`.
+- Spec workspace completion: added the authenticated project-spec metadata list route, wired the Specs tab's Generate spec action to the current shared canvas and chat feed, subscribed to the scoped Trigger run, and refreshes saved specs after successful persistence.
+- Specs and sharing fixes: opted download links out of Base UI native-button enforcement, normalized collaborator email matching across project lists and Liveblocks access, and made repeated mixed-case invites resolve to one collaborator record.
+- Modern workspace and access controls: refreshed the dark workspace surfaces and contrast tokens, added owner-managed view/edit collaborator access, enforced read-only Liveblocks/API permissions, and disabled mutating canvas/AI controls for view-only members.
 
 ## In Progress
 
@@ -57,14 +74,15 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- Await the next feature specification.
+- Validate live spec generation with the configured Trigger.dev, Gemini, Liveblocks, and Vercel Blob credentials.
 
 ## Open Questions
 
 - `NEXT_PUBLIC_CLERK_SIGN_IN_URL` and `NEXT_PUBLIC_CLERK_SIGN_UP_URL` are not currently configured. The auth routes safely fall back to `/sign-in` and `/sign-up`; add the existing deployment values when they become available.
 - Project data and dialog mutations are intentionally mock-only for this feature unit; API and persistence integration are deferred.
 - `LIVEBLOCKS_SECRET_KEY` must be provided in the runtime environment before the Liveblocks auth endpoint can issue room tokens.
-- `TRIGGER_SECRET_KEY` must be provided in `.env.local` when application code starts Trigger.dev runs, and the Trigger.dev CLI must be authenticated before the worker can register tasks.
+- `TRIGGER_SECRET_KEY` must be the complete ASCII Development API key in `.env.local` when application code starts Trigger.dev runs; masked values containing `…` are invalid, and the Trigger.dev CLI must be authenticated before the worker can register tasks.
+- Live end-to-end spec generation still depends on valid Trigger.dev, Gemini, Liveblocks, PostgreSQL, and Vercel Blob runtime credentials.
 
 ## Architecture Decisions
 
@@ -78,11 +96,11 @@ Update this file whenever the current phase, active feature, or implementation s
 - API requests pass through Clerk middleware without redirect protection so route handlers can return API-appropriate `401` responses.
 - The editor home loads project lists in the server page; client code is limited to dialog mutations, navigation, and refreshes.
 - Project IDs are used as workspace route and future Liveblocks room identifiers; room previews use a slugified name with a short unique suffix.
-- Workspace access is resolved server-side from the Clerk user ID and primary email against project ownership or collaborator email.
+- Workspace access is resolved server-side from the Clerk user ID and normalized primary email against project ownership or collaborator email, including collaborator access level.
 - The workspace page remains server-side; `CollaborativeCanvas` is the client boundary for Liveblocks and React Flow, receiving the project room ID as a serializable prop.
 - Shape drops use React Flow screen-to-canvas coordinate conversion and the Liveblocks Flow node-add change, so new nodes are shared room state.
 - Collaborator records remain email-based; Clerk Backend API data enriches display names and avatars without introducing a local user table.
-- Liveblocks room IDs are project IDs. Rooms are private by default, and the authenticated endpoint grants a verified project member write access for that room.
+- Liveblocks room IDs are project IDs. Rooms are private by default; verified owners and edit collaborators receive write access while view collaborators receive read access.
 - Share invite/remove mutations require project ownership server-side; collaborator sessions can only read the collaborator list.
 - Shape previews reuse the canvas shape surface, render at the dropped node's default dimensions, and use a transparent native drag image so the cursor-attached overlay is the only visible preview.
 - Node resizing uses React Flow dimension changes with an 80x48 minimum; label editing emits collaborative node replacement changes through the existing Liveblocks flow handler.
@@ -93,8 +111,12 @@ Update this file whenever the current phase, active feature, or implementation s
 - Loose-mode node connections use uniquely identified source handles on all four sides; React Flow uses the starting handle as the edge source and the exact destination handle for attachment.
 - Presence UI is mounted inside the Liveblocks-backed room canvas only; the shared editor navbar and editor home remain unchanged.
 - Shared presence uses `cursor` and `thinking`; cursor coordinates are stored in React Flow canvas space and rendered through `ViewportPortal` for pan and zoom alignment.
-- The AI sidebar remains parent-controlled through `isAiSidebarOpen`; its chat and spec content are local UI-only state until backend workflows are implemented.
-- Trigger.dev tasks live under `src/trigger/`, and `trigger.config.ts` targets the configured project reference directly; API secrets remain environment-only.
+- The AI sidebar remains parent-controlled through `isAiSidebarOpen`; collaborative chat and AI status use Liveblocks feeds, while the Specs tab fetches project-spec metadata through its API and retrieves Markdown preview/download content through the authenticated project/spec route.
+- Trigger.dev tasks live under `trigger/`, and `trigger.config.ts` targets that directory and the configured project reference directly; API secrets remain environment-only.
+- The design agent uses `@liveblocks/react-flow/node` for server-side mutations against the same `flow` storage key used by the client, and publishes validated messages to the `ai-status-feed` alongside `ghost-ai` ephemeral presence.
+- The Liveblocks room provider wraps the workspace canvas and AI sidebar together so feed messages and AI presence are consumed from the same collaborative room.
+- Sidebar chat uses a dedicated `ai-chat` feed; `ai-status-feed` remains reserved for AI progress messages and is never mixed with user chat data.
+- The design route returns a run-scoped public token with the run ID so the client can subscribe directly to that run without exposing Trigger credentials.
 
 ## Session Notes
 
@@ -138,3 +160,30 @@ Update this file whenever the current phase, active feature, or implementation s
 - User guide validation: TypeScript and production build pass; ESLint reports only the existing `no-img-element` warning in the presence avatar component.
 - User guide visual refinement validation: TypeScript and production build pass; ESLint reports only the existing `no-img-element` warning in the presence avatar component.
 - Trigger.dev setup validation: TypeScript, ESLint, production build, package-version checks, and the local CLI smoke check pass; dashboard registration remains pending the user’s CLI login.
+- Design agent backend validation: Prisma schema validation and client generation pass, TypeScript and ESLint pass, the production build lists both new API routes, Trigger CLI task discovery is available, and the configured PostgreSQL database reports all migrations applied.
+- Full design agent validation: TypeScript, ESLint, production build, and Trigger CLI task discovery pass; the existing presence avatar warning remains the only lint warning, and live Gemini/Liveblocks execution requires the configured runtime credentials and connected services.
+- Trigger source-layout validation: root `trigger/` now contains `design-agent.ts` and `hello-world.ts`; the API type import, Trigger config, README, and architecture notes all point to the same task directory.
+- Trigger tooling validation: ignored generated `.trigger/**` bundles from ESLint; TypeScript, ESLint, and the production build pass, while Trigger worker startup is blocked only by the existing CLI authentication connection error.
+- Shared AI presence validation: TypeScript and the production build pass; ESLint reports only the existing presence avatar `<img>` warning.
+- Sidebar chat validation: TypeScript, ESLint, and the production build pass; the existing presence avatar `<img>` warning remains the only lint warning.
+- Design-agent frontend validation: TypeScript, ESLint, and the production build pass; the existing presence avatar `<img>` warning remains the only lint warning.
+- Design-agent startup diagnosis: the generic sidebar error was caused by the unapplied `TaskRun` migration after the Trigger run was created; the migration is now applied and the API exposes development diagnostics for future startup failures.
+- Trigger credential diagnosis: the reported ByteString failure came from a non-ASCII masked placeholder in `TRIGGER_SECRET_KEY`; validation now explains that the complete ASCII Development API key is required.
+- Gemini model compatibility fix: updated the design agent from retired `gemini-2.5-flash` to `gemini-3.5-flash-lite`, which is supported for new Gemini API users.
+- Gemini schema failure diagnosis: the worker was healthy and the task started successfully, but Gemini rejected the provider-generated action schema before model generation; the design agent now uses JSON mode with local `Output.object` validation and an explicit JSON contract in its prompt.
+- Gemini schema retry diagnosis: the earlier `structuredOutputs: false` change could still leave the AI SDK object-output path involved; schema-free `Output.json()` plus local validation now removes provider schema generation entirely.
+- Local development warning validation: the Node `--localstorage-file` flag successfully removes the repeated localStorage warning from the Next.js and Trigger.js command paths.
+- Spec generation validation: TypeScript, ESLint, and the production build pass; the existing presence avatar `<img>` warning remains the only lint warning, and Trigger worker startup remains blocked by the existing CLI authentication connection error.
+- Spec generation backend: added room-authorized `POST /api/ai/spec`, persisted `TaskRun` ownership tracking, one-hour `POST /api/ai/spec/token` access tokens, and the Zod-validated Gemini-backed `generate-spec` task with realtime metadata and plain Markdown output.
+- Spec persistence and download: added the `ProjectSpec` Prisma metadata model and migration, private Blob upload at `specs/{projectId}/{specId}.md`, and an authenticated project/spec-scoped Markdown attachment route.
+- Spec persistence validation: Prisma schema validation, client generation, migration deployment, TypeScript, ESLint, and the production build pass; the existing presence avatar `<img>` warning remains the only lint warning.
+- Spec UI integration validation: targeted TypeScript and ESLint checks plus the production build pass; the project-spec metadata list endpoint is now available for the Specs tab.
+- Specs and collaborator access fix validation: TypeScript, ESLint, and the production build pass after correcting Base UI download-link semantics and case-insensitive collaborator access matching; the existing presence avatar `<img>` warning remains the only lint warning.
+- Modern UI and collaborator access validation: Prisma migration deployment, TypeScript, ESLint, and the production build pass; the existing presence avatar `<img>` warning remains the only lint warning.
+- Workspace viewport fix: changed the editor shell to an exact dynamic viewport height and clipped only the outer workspace/header overflow so internal sidebar and dialog scrolling remains available.
+- Design-agent action-plan normalization: mapped Gemini aliases such as `rounded` and `gray` to the supported canvas `pill` and `neutral` values before strict validation, added exact-enum prompt guidance, and retained actionable validation diagnostics.
+- Design-agent normalization validation: targeted ESLint, TypeScript, and the production build pass after reproducing the failing e-commerce plan shape.
+- Design-agent enum fallback hardening: canonicalized common semantic color aliases such as `yellow`, `amber`, `fuchsia`, and `indigo`, and safely fallback unknown model color/shape strings to `neutral`/`rectangle` while retaining strict structural validation.
+- Design-agent fallback validation: ESLint, TypeScript, and the production build pass after reproducing a second unsupported-color failure from the local worker.
+- Design-agent action discriminator fix: normalized Gemini action-type aliases (`createNode`, snake_case forms, create/delete/connect shorthand, and common field aliases) into the canonical action union before validation; the model prompt now explicitly requires the canonical `type` discriminator, and incomplete/unsafe actions remain rejected before Liveblocks mutation.
+- Design-agent malformed JSON recovery: removed AI SDK provider-side `Output.json()` parsing so malformed Gemini text is recoverable locally, repaired the observed stray-quote numeric JSON corruption and common formatting issues, coerced numeric coordinates/sizes before validation, and added one bounded model repair pass before any canvas mutation.

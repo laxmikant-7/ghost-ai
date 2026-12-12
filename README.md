@@ -39,7 +39,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Trigger.dev
 
-Trigger.dev is configured for durable background tasks in the `src/trigger/` directory.
+Trigger.dev is configured for durable background tasks in the `trigger/` directory.
 The repository includes a `hello-world` smoke task so the worker setup can be checked
 before adding the AI generation and specification workflows.
 
@@ -49,6 +49,10 @@ before adding the AI generation and specification workflows.
 ```env
 TRIGGER_SECRET_KEY=tr_dev_sk_your_development_key
 ```
+
+Use the complete ASCII key from Trigger.dev. Do not paste a dashboard-masked value
+containing `…` or another typographic placeholder; that value cannot be sent as an
+HTTP header.
 
 3. Authenticate the CLI once:
 

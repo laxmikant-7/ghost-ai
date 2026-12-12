@@ -20,6 +20,13 @@
       "skillPath": "skills/liveblocks-best-practices/SKILL.md",
       "source": "liveblocks/skills",
       "sourceType": "github"
+    },
+    "trigger-setup": {
+      "commit": "393572538445ed9bc9a9650b9c09123f3e9eddcd",
+      "computedHash": "16f36b27770aee6e1e015ad8f77c43b29037303f734698cac99aa0dcf1505174",
+      "skillPath": "trigger-setup/SKILL.md",
+      "source": "triggerdotdev/skills",
+      "sourceType": "github"
     }
   },
   "version": 2

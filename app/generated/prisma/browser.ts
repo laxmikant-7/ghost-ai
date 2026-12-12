@@ -23,6 +23,16 @@ export * from './enums';
  */
 export type Project = Prisma.ProjectModel
 /**
+ * Model TaskRun
+ * 
+ */
+export type TaskRun = Prisma.TaskRunModel
+/**
+ * Model ProjectSpec
+ * 
+ */
+export type ProjectSpec = Prisma.ProjectSpecModel
+/**
  * Model ProjectCollaborator
  * 
  */

@@ -3,7 +3,9 @@ Add a `Share` button to the editor navbar that opens the share dialog.
 Owners can:
 
 - invite collaborators by email
+- assign `view` or `edit` access when inviting
 - view current collaborators
+- change collaborator access between `view` and `edit`
 - remove collaborators
 - copy the project link with temporary `Copied!` feedback
 
@@ -11,6 +13,7 @@ Collaborators can:
 
 - view the collaborator list only
 - not invite, remove, or manage access
+- view-only collaborators cannot edit the canvas, autosave, or trigger AI mutations
 
 ## Clerk User Data
 

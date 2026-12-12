@@ -15,7 +15,7 @@
 ## System Boundaries
 
 - `app/api` — Authenticated request handlers: input validation, ownership checks, task triggering, and persistence.
-- `src/trigger` — Long-running background jobs: AI design generation and spec generation.
+- `trigger` — Long-running background jobs: AI design generation and spec generation.
 - `lib` — Shared infrastructure: Prisma client, access control helpers, and utilities.
 - `components` — UI composition: canvas surfaces, sidebars, dialogs, and interactive elements.
 - `prisma` — Database schema and generated client output.
@@ -33,9 +33,9 @@
 ## Auth and Collaboration Model
 
 - Every project has a single owner (Clerk user ID).
-- Projects can include additional collaborators.
+- Projects can include additional collaborators with `view` or `edit` access; existing collaborators default to `edit`.
 - Only authenticated users can access protected routes.
-- Only the owner or a collaborator can mutate project resources.
+- Owners can manage collaborator access. Only owners and edit collaborators can mutate project resources; view collaborators are read-only.
 - Liveblocks room tokens are issued only after verifying project membership.
 
 ## Starter System Designs

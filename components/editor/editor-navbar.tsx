@@ -15,6 +15,7 @@ import { UserGuideDialog } from "@/components/editor/user-guide-dialog";
 import type { CanvasSaveStatus } from "@/hooks/use-canvas-autosave";
 
 interface EditorNavbarProps {
+  canEdit?: boolean;
   isAiSidebarOpen?: boolean;
   isSidebarOpen: boolean;
   onAiSidebarToggle?: () => void;
@@ -27,6 +28,7 @@ interface EditorNavbarProps {
 }
 
 export function EditorNavbar({
+  canEdit = true,
   isAiSidebarOpen = false,
   isSidebarOpen,
   onAiSidebarToggle,
@@ -43,7 +45,7 @@ export function EditorNavbar({
     saveStatus === "saving" ? "Saving" : saveStatus === "error" ? "Save error" : "Saved";
 
   return (
-    <header className="grid h-[4.25rem] shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-surface-border bg-surface px-4">
+    <header className="grid h-[4.25rem] min-w-0 shrink-0 grid-cols-[1fr_auto_1fr] items-center overflow-hidden border-b border-surface-border/80 bg-surface/85 px-4 shadow-lg shadow-base/20 backdrop-blur-xl">
       <div className="flex min-w-0 items-center gap-3">
         <Button
           aria-label={toggleLabel}
@@ -67,36 +69,45 @@ export function EditorNavbar({
           </span>
         )}
       </div>
-      <div className="flex items-center justify-self-end">
+      <div className="flex min-w-0 items-center justify-self-end overflow-hidden">
         {projectName && (
           <>
-            <Button
-              aria-label={`Canvas ${saveStatusLabel.toLowerCase()}`}
-              className={saveStatus === "error" ? "gap-2 px-3 text-error" : "gap-2 px-3"}
-              size="default"
-              variant="outline"
-            >
-              <Save className="h-5 w-5" />
-              <span>{saveStatusLabel}</span>
-            </Button>
+            {workspaceMode && !canEdit ? (
+              <span className="hidden items-center gap-2 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-xs font-medium text-warning sm:flex">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-warning" />
+                View only
+              </span>
+            ) : (
+              <Button
+                aria-label={`Canvas ${saveStatusLabel.toLowerCase()}`}
+                className={saveStatus === "error" ? "gap-2 px-3 text-error" : "gap-2 px-3"}
+                size="default"
+                variant="outline"
+              >
+                <Save className="h-5 w-5" />
+                <span>{saveStatusLabel}</span>
+              </Button>
+            )}
             <Button aria-label="Share project" className="gap-2 px-3" onClick={onShare} size="default" variant="outline">
               <Share2 className="h-5 w-5" />
               <span>Share</span>
             </Button>
-            <Button
-              aria-label="Open starter templates"
-              className="gap-2 px-3"
-              onClick={onStarterTemplates}
-              size="default"
-              variant="outline"
-            >
-              <LayoutTemplate className="h-5 w-5" />
-              <span>Templates</span>
-            </Button>
+            {canEdit ? (
+              <Button
+                aria-label="Open starter templates"
+                className="hidden gap-2 px-3 md:inline-flex"
+                onClick={onStarterTemplates}
+                size="default"
+                variant="outline"
+              >
+                <LayoutTemplate className="h-5 w-5" />
+                <span>Templates</span>
+              </Button>
+            ) : null}
             <UserGuideDialog />
             <Button
               aria-label={isAiSidebarOpen ? "Close AI sidebar" : "Open AI sidebar"}
-              className="gap-2 bg-brand px-3 text-base hover:bg-brand/80"
+              className="gap-2 bg-brand px-3 text-bg-base hover:bg-brand/80"
               onClick={onAiSidebarToggle}
               size="default"
             >

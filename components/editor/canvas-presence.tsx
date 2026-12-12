@@ -4,7 +4,7 @@ import { useMemo } from "react";
 
 import { useAuth, UserButton } from "@clerk/nextjs";
 import { useOthers } from "@liveblocks/react/suspense";
-import { MousePointer2 } from "lucide-react";
+import { Bot, LoaderCircle, MousePointer2 } from "lucide-react";
 import { ViewportPortal } from "@xyflow/react";
 
 function getInitials(name: string) {
@@ -46,15 +46,19 @@ export function CanvasPresence() {
               {visibleCollaborators.map((participant) => {
                 const name = getDisplayName(participant.info.name, participant.id);
 
+                const isThinking = participant.presence.thinking;
+
                 return (
                   <div
-                    aria-label={name}
+                    aria-label={isThinking ? `${name} is thinking` : name}
                     className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-elevated text-[0.65rem] font-semibold text-copy-primary ring-2 ring-base"
                     key={participant.connectionId}
                     role="listitem"
                     title={name}
                   >
-                    {participant.info.avatar ? (
+                    {isThinking ? (
+                      <Bot aria-hidden="true" className="h-4 w-4 text-ai-text" />
+                    ) : participant.info.avatar ? (
                       <img
                         alt={`${name} avatar`}
                         className="h-full w-full object-cover"
@@ -95,6 +99,7 @@ export function CanvasPresence() {
 
           const name = getDisplayName(participant.info.name, participant.id);
           const color = participant.info.color || "var(--accent-primary)";
+          const isThinking = Boolean(participant.presence.thinking);
 
           return (
             <div
@@ -112,7 +117,15 @@ export function CanvasPresence() {
                 className="ml-1 mt-3 max-w-36 truncate rounded-md px-1.5 py-0.5 text-[0.65rem] font-medium leading-4 shadow-lg"
                 style={{ backgroundColor: color, color: "var(--bg-base)" }}
               >
-                {name}
+                <span className="inline-flex items-center gap-1">
+                  {isThinking ? (
+                    <LoaderCircle
+                      aria-label="Thinking"
+                      className="h-2.5 w-2.5 animate-spin"
+                    />
+                  ) : null}
+                  {isThinking ? `${name} · Thinking` : name}
+                </span>
               </span>
             </div>
           );

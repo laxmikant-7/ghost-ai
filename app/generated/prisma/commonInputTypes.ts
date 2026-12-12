@@ -127,6 +127,23 @@ export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
 }
 
+export type EnumCollaboratorAccessFilter<$PrismaModel = never> = {
+  equals?: $Enums.CollaboratorAccess | Prisma.EnumCollaboratorAccessFieldRefInput<$PrismaModel>
+  in?: $Enums.CollaboratorAccess[] | Prisma.ListEnumCollaboratorAccessFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CollaboratorAccess[] | Prisma.ListEnumCollaboratorAccessFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCollaboratorAccessFilter<$PrismaModel> | $Enums.CollaboratorAccess
+}
+
+export type EnumCollaboratorAccessWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CollaboratorAccess | Prisma.EnumCollaboratorAccessFieldRefInput<$PrismaModel>
+  in?: $Enums.CollaboratorAccess[] | Prisma.ListEnumCollaboratorAccessFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CollaboratorAccess[] | Prisma.ListEnumCollaboratorAccessFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCollaboratorAccessWithAggregatesFilter<$PrismaModel> | $Enums.CollaboratorAccess
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCollaboratorAccessFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCollaboratorAccessFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -251,6 +268,23 @@ export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedDateTimeFilter<$PrismaModel>
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
+}
+
+export type NestedEnumCollaboratorAccessFilter<$PrismaModel = never> = {
+  equals?: $Enums.CollaboratorAccess | Prisma.EnumCollaboratorAccessFieldRefInput<$PrismaModel>
+  in?: $Enums.CollaboratorAccess[] | Prisma.ListEnumCollaboratorAccessFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CollaboratorAccess[] | Prisma.ListEnumCollaboratorAccessFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCollaboratorAccessFilter<$PrismaModel> | $Enums.CollaboratorAccess
+}
+
+export type NestedEnumCollaboratorAccessWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CollaboratorAccess | Prisma.EnumCollaboratorAccessFieldRefInput<$PrismaModel>
+  in?: $Enums.CollaboratorAccess[] | Prisma.ListEnumCollaboratorAccessFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CollaboratorAccess[] | Prisma.ListEnumCollaboratorAccessFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCollaboratorAccessWithAggregatesFilter<$PrismaModel> | $Enums.CollaboratorAccess
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCollaboratorAccessFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCollaboratorAccessFilter<$PrismaModel>
 }
 
 

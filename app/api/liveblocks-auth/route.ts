@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     },
   });
 
-  session.allow(roomId, ["*:write"]);
+  session.allow(roomId, [access.canEdit ? "*:write" : "*:read"]);
 
   const { status, body: responseBody } = await session.authorize();
 

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { normalizeEmail } from "@/lib/project-access";
 
 export interface ProjectSummary {
   id: string;
@@ -6,17 +7,24 @@ export interface ProjectSummary {
 }
 
 export async function getProjectLists(userId: string, email?: string) {
+  const normalizedEmail = normalizeEmail(email);
   const [ownedProjects, sharedProjects] = await Promise.all([
     prisma.project.findMany({
       orderBy: { createdAt: "desc" },
       select: { id: true, name: true },
       where: { ownerId: userId },
     }),
-    email
+    normalizedEmail
       ? prisma.project.findMany({
           orderBy: { createdAt: "desc" },
           select: { id: true, name: true },
-          where: { collaborators: { some: { email } } },
+          where: {
+            collaborators: {
+              some: {
+                email: { equals: normalizedEmail, mode: "insensitive" },
+              },
+            },
+          },
         })
       : Promise.resolve([]),
   ]);

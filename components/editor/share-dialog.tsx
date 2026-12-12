@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, LoaderCircle, Trash2, UserPlus } from "lucide-react";
+import { Copy, Eye, LoaderCircle, Pencil, Trash2, UserPlus } from "lucide-react";
 
 import {
   Dialog,
@@ -15,8 +15,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CollaboratorSummary } from "@/lib/project-collaborators";
+import type { ProjectMemberAccess } from "@/lib/project-access";
 
 interface ShareDialogProps {
+  canEdit: boolean;
   canManage: boolean;
   onOpenChange: (open: boolean) => void;
   open: boolean;
@@ -38,6 +40,7 @@ function isCollaboratorResponse(value: unknown): value is CollaboratorResponse {
 }
 
 export function ShareDialog({
+  canEdit,
   canManage,
   onOpenChange,
   open,
@@ -45,6 +48,7 @@ export function ShareDialog({
   projectName,
 }: ShareDialogProps) {
   const [email, setEmail] = useState("");
+  const [inviteAccess, setInviteAccess] = useState<ProjectMemberAccess>("edit");
   const [collaborators, setCollaborators] = useState<CollaboratorSummary[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -89,7 +93,7 @@ export function ShareDialog({
 
     try {
       const response = await fetch(`/api/projects/${projectId}/collaborators`, {
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify({ access: inviteAccess, email: email.trim() }),
         headers: { "Content-Type": "application/json" },
         method: "POST",
       });
@@ -98,6 +102,31 @@ export function ShareDialog({
       await refreshCollaborators();
     } catch {
       setErrorMessage("Unable to invite collaborator.");
+      setIsLoading(false);
+    }
+  }
+
+  async function updateCollaboratorAccess(
+    collaboratorId: string,
+    access: ProjectMemberAccess,
+  ) {
+    setIsLoading(true);
+    setErrorMessage(null);
+
+    try {
+      const response = await fetch(`/api/projects/${projectId}/collaborators`, {
+        body: JSON.stringify({ access, collaboratorId }),
+        headers: { "Content-Type": "application/json" },
+        method: "PATCH",
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to update collaborator access.");
+      }
+
+      await refreshCollaborators();
+    } catch {
+      setErrorMessage("Unable to update collaborator access.");
       setIsLoading(false);
     }
   }
@@ -137,27 +166,28 @@ export function ShareDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-3xl border-surface-border bg-elevated sm:max-w-xl">
-        <DialogHeader className="border-b border-surface-border pb-4">
+      <DialogContent className="overflow-hidden rounded-3xl border-surface-border/80 bg-elevated p-0 shadow-2xl sm:max-w-2xl">
+        <DialogHeader className="border-b border-surface-border/80 bg-surface/80 px-6 py-5 pr-14">
           <div className="flex items-start justify-between gap-4 pr-8">
             <div>
-              <DialogTitle>Share project</DialogTitle>
-              <DialogDescription className="mt-1 truncate">{projectName}</DialogDescription>
+              <DialogTitle className="text-lg tracking-tight">Share workspace</DialogTitle>
+              <DialogDescription className="mt-1 truncate text-copy-muted">{projectName}</DialogDescription>
             </div>
-            <span className="rounded-full bg-accent-dim px-2.5 py-1 text-xs font-medium text-brand">
-              {canManage ? "Owner" : "View only"}
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-brand/20 bg-accent-dim px-2.5 py-1 text-xs font-medium text-brand">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand" />
+              {canManage ? "Owner" : canEdit ? "Can edit" : "View only"}
             </span>
           </div>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <div className="space-y-5 px-6 py-5">
           {canManage && (
-            <form className="rounded-2xl border border-surface-border bg-surface p-4" onSubmit={inviteCollaborator}>
-              <div className="mb-3">
-                <p className="text-sm font-medium text-copy-primary">Invite someone</p>
-                <p className="mt-1 text-xs text-copy-muted">They can access this workspace with their email address.</p>
+            <form className="rounded-2xl border border-brand/20 bg-accent-dim/40 p-4" onSubmit={inviteCollaborator}>
+              <div className="mb-4">
+                <p className="text-sm font-semibold text-copy-primary">Invite a collaborator</p>
+                <p className="mt-1 text-xs leading-5 text-copy-muted">Choose whether they can make changes or only review the workspace.</p>
               </div>
-              <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="flex flex-col gap-3 sm:flex-row">
                 <Input
                   aria-label="Collaborator email"
                   className="h-9 flex-1"
@@ -166,9 +196,31 @@ export function ShareDialog({
                   type="email"
                   value={email}
                 />
-                <Button className="h-9" disabled={!email.trim() || isLoading} type="submit">
+                <Button className="h-9 bg-brand text-bg-base hover:bg-brand/85" disabled={!email.trim() || isLoading} type="submit">
                   <UserPlus className="h-4 w-4" />
-                  Add collaborator
+                  Invite
+                </Button>
+              </div>
+              <div aria-label="Invite access" className="mt-3 flex w-fit rounded-xl border border-surface-border bg-surface p-1" role="group">
+                <Button
+                  aria-pressed={inviteAccess === "edit"}
+                  className="gap-1.5 px-3 text-xs"
+                  onClick={() => setInviteAccess("edit")}
+                  type="button"
+                  variant={inviteAccess === "edit" ? "secondary" : "ghost"}
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  Can edit
+                </Button>
+                <Button
+                  aria-pressed={inviteAccess === "view"}
+                  className="gap-1.5 px-3 text-xs"
+                  onClick={() => setInviteAccess("view")}
+                  type="button"
+                  variant={inviteAccess === "view" ? "secondary" : "ghost"}
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  View only
                 </Button>
               </div>
             </form>
@@ -177,7 +229,7 @@ export function ShareDialog({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-copy-primary">People with access</p>
+                <p className="text-sm font-semibold text-copy-primary">People with access</p>
                 <p className="mt-1 text-xs text-copy-muted">
                   {collaborators.length === 1 ? "1 collaborator" : `${collaborators.length} collaborators`}
                 </p>
@@ -195,7 +247,7 @@ export function ShareDialog({
               </div>
             ) : (
               collaborators.map((collaborator) => (
-                <div className="flex items-center gap-3 rounded-xl border border-surface-border bg-surface px-3 py-3" key={collaborator.id}>
+                <div className="flex items-center gap-3 rounded-2xl border border-surface-border/80 bg-surface/75 px-3 py-3 transition-colors hover:border-subtle-border" key={collaborator.id}>
                   {collaborator.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img alt="" className="h-8 w-8 rounded-full" src={collaborator.imageUrl} />
@@ -210,19 +262,53 @@ export function ShareDialog({
                       <p className="truncate text-xs text-copy-muted">{collaborator.email}</p>
                     )}
                   </div>
-                  {canManage && (
-                    <Button
-                      aria-label={`Remove ${collaborator.email}`}
-                      className="text-error hover:bg-error/10 hover:text-error"
-                      disabled={isLoading}
-                      onClick={() => removeCollaborator(collaborator.id)}
-                      size="sm"
-                      variant="ghost"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      <span>Remove</span>
-                    </Button>
-                  )}
+                  <div className="ml-auto flex shrink-0 items-center gap-2">
+                    {canManage ? (
+                      <div aria-label={`Access for ${collaborator.email}`} className="flex rounded-xl border border-surface-border bg-elevated p-1" role="group">
+                        <Button
+                          aria-label={`Allow ${collaborator.email} to edit`}
+                          aria-pressed={collaborator.access === "edit"}
+                          className="h-7 gap-1 px-2 text-[0.7rem]"
+                          disabled={isLoading}
+                          onClick={() => void updateCollaboratorAccess(collaborator.id, "edit")}
+                          type="button"
+                          variant={collaborator.access === "edit" ? "secondary" : "ghost"}
+                        >
+                          <Pencil className="h-3 w-3" />
+                          Edit
+                        </Button>
+                        <Button
+                          aria-label={`Make ${collaborator.email} view only`}
+                          aria-pressed={collaborator.access === "view"}
+                          className="h-7 gap-1 px-2 text-[0.7rem]"
+                          disabled={isLoading}
+                          onClick={() => void updateCollaboratorAccess(collaborator.id, "view")}
+                          type="button"
+                          variant={collaborator.access === "view" ? "secondary" : "ghost"}
+                        >
+                          <Eye className="h-3 w-3" />
+                          View
+                        </Button>
+                      </div>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-surface-border bg-elevated px-2.5 py-1 text-[0.7rem] font-medium text-copy-secondary">
+                        {collaborator.access === "edit" ? <Pencil className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                        {collaborator.access === "edit" ? "Can edit" : "View only"}
+                      </span>
+                    )}
+                    {canManage && (
+                      <Button
+                        aria-label={`Remove ${collaborator.email}`}
+                        className="text-error hover:bg-error/10 hover:text-error"
+                        disabled={isLoading}
+                        onClick={() => void removeCollaborator(collaborator.id)}
+                        size="icon-sm"
+                        variant="ghost"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
                 </div>
               ))
             )}
@@ -231,7 +317,7 @@ export function ShareDialog({
           {errorMessage && <p className="text-sm text-error">{errorMessage}</p>}
         </div>
 
-        <DialogFooter className="mt-0 border-t border-surface-border pt-4">
+        <DialogFooter className="mt-0 border-t border-surface-border/80 bg-surface/60 px-6 py-4">
           <DialogClose render={<Button type="button" variant="ghost" />}>Close</DialogClose>
           <Button onClick={copyProjectLink} type="button" variant="outline">
             <Copy className="h-4 w-4" />

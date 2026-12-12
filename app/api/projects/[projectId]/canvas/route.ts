@@ -42,7 +42,7 @@ async function authorizeProject(projectId: string) {
     return { response: project ? forbiddenResponse() : notFoundResponse() };
   }
 
-  return { identity, project: access.project };
+  return { canEdit: access.canEdit, identity, project: access.project };
 }
 
 export async function PUT(request: Request, context: CanvasRouteContext) {
@@ -51,6 +51,10 @@ export async function PUT(request: Request, context: CanvasRouteContext) {
 
   if (authorization.response) {
     return authorization.response;
+  }
+
+  if (!authorization.canEdit) {
+    return forbiddenResponse();
   }
 
   let body: unknown;

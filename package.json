@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "dev:trigger": "trigger dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node --localstorage-file=.trigger/localstorage.json node_modules/next/dist/bin/next dev",
+    "dev:trigger": "node --localstorage-file=.trigger/localstorage.json node_modules/trigger.dev/dist/esm/index.js dev",
+    "build": "node --localstorage-file=.trigger/localstorage.json node_modules/next/dist/bin/next build",
+    "start": "node --localstorage-file=.trigger/localstorage.json node_modules/next/dist/bin/next start",
     "lint": "eslint"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.138",
     "@base-ui/react": "^1.9.0",
     "@clerk/nextjs": "^7.10.11",
     "@clerk/ui": "^1.46.0",
@@ -21,13 +22,16 @@
     "@liveblocks/react-ui": "^3.25.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@trigger.dev/react-hooks": "4.9.7",
     "@trigger.dev/sdk": "4.9.7",
     "@vercel/blob": "^2.9.0",
     "@xyflow/react": "^12.12.1",
+    "ai": "^7.1.4",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "dotenv": "^18.0.10",
     "lucide-react": "^1.84.0",
+    "marked": "^15.0.12",
     "next": "16.4.6",
     "pg": "^8.23.1",
     "react": "19.3.0",
@@ -38,7 +42,6 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@trigger.dev/build": "4.9.7",
-    "trigger.dev": "4.9.7",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
@@ -47,6 +50,7 @@
     "eslint-config-next": "16.4.6",
     "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
+    "trigger.dev": "4.9.7",
     "typescript": "^5"
   }
 }

@@ -1,10 +1,13 @@
+import type { CanvasCursor } from "@/types/liveblocks";
+import type { AiChatMessage, AiStatusFeedMessage } from "@/types/tasks";
+
 // Define Liveblocks types for your application
 // https://liveblocks.io/docs/api-reference/liveblocks-react#Typing-your-data
 declare global {
   interface Liveblocks {
     // Each user's Presence, for useMyPresence, useOthers, etc.
     Presence: {
-      cursor: { x: number; y: number } | null;
+      cursor: CanvasCursor | null;
       thinking: boolean;
     };
 
@@ -23,6 +26,10 @@ declare global {
 
     // Custom events, for useBroadcastEvent, useEventListener
     RoomEvent: Record<string, never>;
+    FeedMetadata: {
+      name: string;
+    };
+    FeedMessageData: AiChatMessage | AiStatusFeedMessage;
       // Example has two events, using a union
       // | { type: "PLAY" }
       // | { type: "REACTION"; emoji: "🔥" };

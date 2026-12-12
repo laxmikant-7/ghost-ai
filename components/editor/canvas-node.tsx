@@ -116,6 +116,7 @@ function resolveShape(value: unknown): NodeShape {
 }
 
 interface CanvasNodeViewProps extends NodeProps<CanvasNode> {
+  canEdit: boolean;
   onColorChange: (nodeId: string, color: NodeColor) => void;
   onLabelChange: (nodeId: string, label: string) => void;
 }
@@ -175,6 +176,7 @@ function ColorSwatch({ color, isActive, onSelect }: ColorSwatchProps) {
 }
 
 export function CanvasNodeView({
+  canEdit,
   data,
   id,
   onColorChange,
@@ -229,7 +231,7 @@ export function CanvasNodeView({
     <>
       <NodeToolbar
         className="nodrag nopan rounded-xl border border-surface-border bg-surface/95 p-1.5 shadow-xl backdrop-blur"
-        isVisible={selected}
+        isVisible={canEdit && selected}
         offset={10}
         onClick={(event) => event.stopPropagation()}
         onMouseDown={(event) => event.stopPropagation()}
@@ -260,7 +262,7 @@ export function CanvasNodeView({
           height: 7,
           width: 7,
         }}
-        isVisible={selected}
+        isVisible={canEdit && selected}
         lineClassName="nodrag nopan"
         lineStyle={{
           borderColor:
@@ -275,7 +277,7 @@ export function CanvasNodeView({
         <ShapeSurface color={color} selected={selected} shape={shape} />
         <div
           className="nodrag nopan relative z-10 flex min-w-0 w-[82%] justify-center"
-          onDoubleClick={handleStartEditing}
+          onDoubleClick={canEdit ? handleStartEditing : undefined}
         >
           {isEditing ? (
             <textarea

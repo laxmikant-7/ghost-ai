@@ -15,3 +15,11 @@ export const ProjectStatus = {
 } as const
 
 export type ProjectStatus = (typeof ProjectStatus)[keyof typeof ProjectStatus]
+
+
+export const CollaboratorAccess = {
+  VIEW: 'VIEW',
+  EDIT: 'EDIT'
+} as const
+
+export type CollaboratorAccess = (typeof CollaboratorAccess)[keyof typeof CollaboratorAccess]

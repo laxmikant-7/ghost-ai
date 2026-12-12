@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { LiveblocksProvider, RoomProvider } from "@liveblocks/react/suspense";
+
 import { AiSidebar } from "@/components/editor/ai-sidebar";
 import { CollaborativeCanvas } from "@/components/editor/collaborative-canvas";
 import { CANVAS_TEMPLATES, type CanvasTemplate } from "@/components/editor/starter-templates";
@@ -13,8 +15,10 @@ import { ShareDialog } from "@/components/editor/share-dialog";
 import { useProjectActions } from "@/hooks/use-project-actions";
 import type { ProjectSummary } from "@/lib/project-data";
 import type { CanvasSaveStatus } from "@/hooks/use-canvas-autosave";
+import type { CanvasEdge, CanvasNode } from "@/types/canvas";
 
 interface ProjectWorkspaceProps {
+  canEdit: boolean;
   canManage: boolean;
   ownedProjects: ProjectSummary[];
   projectName: string;
@@ -23,6 +27,7 @@ interface ProjectWorkspaceProps {
 }
 
 export function ProjectWorkspace({
+  canEdit,
   canManage,
   ownedProjects,
   projectName,
@@ -35,11 +40,21 @@ export function ProjectWorkspace({
   const [isStarterTemplatesOpen, setIsStarterTemplatesOpen] = useState(false);
   const [templateToImport, setTemplateToImport] = useState<CanvasTemplate | null>(null);
   const [saveStatus, setSaveStatus] = useState<CanvasSaveStatus>("saved");
+  const [canvasGraph, setCanvasGraph] = useState<{ edges: CanvasEdge[]; nodes: CanvasNode[] }>({
+    edges: [],
+    nodes: [],
+  });
   const projectActions = useProjectActions();
 
   return (
-    <div className="flex min-h-dvh flex-col overflow-hidden bg-base">
+    <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
+      <RoomProvider
+        id={roomId}
+        initialPresence={{ cursor: null, thinking: false }}
+      >
+        <div className="flex h-dvh max-h-dvh min-h-0 w-full max-w-full flex-col overflow-hidden bg-base">
       <EditorNavbar
+        canEdit={canEdit}
         isAiSidebarOpen={isAiSidebarOpen}
         isSidebarOpen={isSidebarOpen}
         onAiSidebarToggle={() => setIsAiSidebarOpen((isOpen) => !isOpen)}
@@ -50,7 +65,7 @@ export function ProjectWorkspace({
         projectName={projectName}
         workspaceMode
       />
-      <div className="relative flex min-h-0 flex-1 gap-4 bg-base p-4">
+      <div className="relative flex min-h-0 flex-1 gap-4 overflow-hidden bg-base p-4">
         <ProjectSidebar
           activeProjectId={roomId}
           isOpen={isSidebarOpen}
@@ -67,20 +82,26 @@ export function ProjectWorkspace({
           className="relative min-w-0 flex-1 overflow-hidden rounded-2xl border border-surface-border"
         >
           <CollaborativeCanvas
+            canEdit={canEdit}
+            onGraphChange={setCanvasGraph}
             onTemplateImported={() => setTemplateToImport(null)}
             onSaveStatus={setSaveStatus}
             projectId={roomId}
-            roomId={roomId}
             templateToImport={templateToImport}
           />
         </main>
         <AiSidebar
+          canEdit={canEdit}
+          edges={canvasGraph.edges}
           isOpen={isAiSidebarOpen}
+          nodes={canvasGraph.nodes}
           onClose={() => setIsAiSidebarOpen(false)}
+          roomId={roomId}
         />
       </div>
       <ProjectDialogs {...projectActions} />
       <ShareDialog
+        canEdit={canEdit}
         canManage={canManage}
         onOpenChange={setIsShareDialogOpen}
         open={isShareDialogOpen}
@@ -93,6 +114,8 @@ export function ProjectWorkspace({
         open={isStarterTemplatesOpen}
         templates={CANVAS_TEMPLATES}
       />
-    </div>
+        </div>
+      </RoomProvider>
+    </LiveblocksProvider>
   );
 }

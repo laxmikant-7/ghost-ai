@@ -28,6 +28,7 @@ export type ProjectCollaboratorMinAggregateOutputType = {
   id: string | null
   projectId: string | null
   email: string | null
+  access: $Enums.CollaboratorAccess | null
   createdAt: Date | null
 }
 
@@ -35,6 +36,7 @@ export type ProjectCollaboratorMaxAggregateOutputType = {
   id: string | null
   projectId: string | null
   email: string | null
+  access: $Enums.CollaboratorAccess | null
   createdAt: Date | null
 }
 
@@ -42,6 +44,7 @@ export type ProjectCollaboratorCountAggregateOutputType = {
   id: number
   projectId: number
   email: number
+  access: number
   createdAt: number
   _all: number
 }
@@ -51,6 +54,7 @@ export type ProjectCollaboratorMinAggregateInputType = {
   id?: true
   projectId?: true
   email?: true
+  access?: true
   createdAt?: true
 }
 
@@ -58,6 +62,7 @@ export type ProjectCollaboratorMaxAggregateInputType = {
   id?: true
   projectId?: true
   email?: true
+  access?: true
   createdAt?: true
 }
 
@@ -65,6 +70,7 @@ export type ProjectCollaboratorCountAggregateInputType = {
   id?: true
   projectId?: true
   email?: true
+  access?: true
   createdAt?: true
   _all?: true
 }
@@ -145,6 +151,7 @@ export type ProjectCollaboratorGroupByOutputType = {
   id: string
   projectId: string
   email: string
+  access: $Enums.CollaboratorAccess
   createdAt: Date
   _count: ProjectCollaboratorCountAggregateOutputType | null
   _min: ProjectCollaboratorMinAggregateOutputType | null
@@ -173,6 +180,7 @@ export type ProjectCollaboratorWhereInput = {
   id?: Prisma.StringFilter<"ProjectCollaborator"> | string
   projectId?: Prisma.StringFilter<"ProjectCollaborator"> | string
   email?: Prisma.StringFilter<"ProjectCollaborator"> | string
+  access?: Prisma.EnumCollaboratorAccessFilter<"ProjectCollaborator"> | $Enums.CollaboratorAccess
   createdAt?: Prisma.DateTimeFilter<"ProjectCollaborator"> | Date | string
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
 }
@@ -181,6 +189,7 @@ export type ProjectCollaboratorOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  access?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   project?: Prisma.ProjectOrderByWithRelationInput
 }
@@ -193,6 +202,7 @@ export type ProjectCollaboratorWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ProjectCollaboratorWhereInput | Prisma.ProjectCollaboratorWhereInput[]
   projectId?: Prisma.StringFilter<"ProjectCollaborator"> | string
   email?: Prisma.StringFilter<"ProjectCollaborator"> | string
+  access?: Prisma.EnumCollaboratorAccessFilter<"ProjectCollaborator"> | $Enums.CollaboratorAccess
   createdAt?: Prisma.DateTimeFilter<"ProjectCollaborator"> | Date | string
   project?: Prisma.XOR<Prisma.ProjectScalarRelationFilter, Prisma.ProjectWhereInput>
 }, "id" | "projectId_email">
@@ -201,6 +211,7 @@ export type ProjectCollaboratorOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  access?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ProjectCollaboratorCountOrderByAggregateInput
   _max?: Prisma.ProjectCollaboratorMaxOrderByAggregateInput
@@ -214,12 +225,14 @@ export type ProjectCollaboratorScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"ProjectCollaborator"> | string
   projectId?: Prisma.StringWithAggregatesFilter<"ProjectCollaborator"> | string
   email?: Prisma.StringWithAggregatesFilter<"ProjectCollaborator"> | string
+  access?: Prisma.EnumCollaboratorAccessWithAggregatesFilter<"ProjectCollaborator"> | $Enums.CollaboratorAccess
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProjectCollaborator"> | Date | string
 }
 
 export type ProjectCollaboratorCreateInput = {
   id?: string
   email: string
+  access?: $Enums.CollaboratorAccess
   createdAt?: Date | string
   project: Prisma.ProjectCreateNestedOneWithoutCollaboratorsInput
 }
@@ -228,12 +241,14 @@ export type ProjectCollaboratorUncheckedCreateInput = {
   id?: string
   projectId: string
   email: string
+  access?: $Enums.CollaboratorAccess
   createdAt?: Date | string
 }
 
 export type ProjectCollaboratorUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  access?: Prisma.EnumCollaboratorAccessFieldUpdateOperationsInput | $Enums.CollaboratorAccess
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   project?: Prisma.ProjectUpdateOneRequiredWithoutCollaboratorsNestedInput
 }
@@ -242,6 +257,7 @@ export type ProjectCollaboratorUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  access?: Prisma.EnumCollaboratorAccessFieldUpdateOperationsInput | $Enums.CollaboratorAccess
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -249,12 +265,14 @@ export type ProjectCollaboratorCreateManyInput = {
   id?: string
   projectId: string
   email: string
+  access?: $Enums.CollaboratorAccess
   createdAt?: Date | string
 }
 
 export type ProjectCollaboratorUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  access?: Prisma.EnumCollaboratorAccessFieldUpdateOperationsInput | $Enums.CollaboratorAccess
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -262,6 +280,7 @@ export type ProjectCollaboratorUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   projectId?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  access?: Prisma.EnumCollaboratorAccessFieldUpdateOperationsInput | $Enums.CollaboratorAccess
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -284,6 +303,7 @@ export type ProjectCollaboratorCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  access?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -291,6 +311,7 @@ export type ProjectCollaboratorMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  access?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -298,6 +319,7 @@ export type ProjectCollaboratorMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   projectId?: Prisma.SortOrder
   email?: Prisma.SortOrder
+  access?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -343,15 +365,21 @@ export type ProjectCollaboratorUncheckedUpdateManyWithoutProjectNestedInput = {
   deleteMany?: Prisma.ProjectCollaboratorScalarWhereInput | Prisma.ProjectCollaboratorScalarWhereInput[]
 }
 
+export type EnumCollaboratorAccessFieldUpdateOperationsInput = {
+  set?: $Enums.CollaboratorAccess
+}
+
 export type ProjectCollaboratorCreateWithoutProjectInput = {
   id?: string
   email: string
+  access?: $Enums.CollaboratorAccess
   createdAt?: Date | string
 }
 
 export type ProjectCollaboratorUncheckedCreateWithoutProjectInput = {
   id?: string
   email: string
+  access?: $Enums.CollaboratorAccess
   createdAt?: Date | string
 }
 
@@ -388,30 +416,35 @@ export type ProjectCollaboratorScalarWhereInput = {
   id?: Prisma.StringFilter<"ProjectCollaborator"> | string
   projectId?: Prisma.StringFilter<"ProjectCollaborator"> | string
   email?: Prisma.StringFilter<"ProjectCollaborator"> | string
+  access?: Prisma.EnumCollaboratorAccessFilter<"ProjectCollaborator"> | $Enums.CollaboratorAccess
   createdAt?: Prisma.DateTimeFilter<"ProjectCollaborator"> | Date | string
 }
 
 export type ProjectCollaboratorCreateManyProjectInput = {
   id?: string
   email: string
+  access?: $Enums.CollaboratorAccess
   createdAt?: Date | string
 }
 
 export type ProjectCollaboratorUpdateWithoutProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  access?: Prisma.EnumCollaboratorAccessFieldUpdateOperationsInput | $Enums.CollaboratorAccess
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProjectCollaboratorUncheckedUpdateWithoutProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  access?: Prisma.EnumCollaboratorAccessFieldUpdateOperationsInput | $Enums.CollaboratorAccess
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProjectCollaboratorUncheckedUpdateManyWithoutProjectInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
+  access?: Prisma.EnumCollaboratorAccessFieldUpdateOperationsInput | $Enums.CollaboratorAccess
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -421,6 +454,7 @@ export type ProjectCollaboratorSelect<ExtArgs extends runtime.Types.Extensions.I
   id?: boolean
   projectId?: boolean
   email?: boolean
+  access?: boolean
   createdAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectCollaborator"]>
@@ -429,6 +463,7 @@ export type ProjectCollaboratorSelectCreateManyAndReturn<ExtArgs extends runtime
   id?: boolean
   projectId?: boolean
   email?: boolean
+  access?: boolean
   createdAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectCollaborator"]>
@@ -437,6 +472,7 @@ export type ProjectCollaboratorSelectUpdateManyAndReturn<ExtArgs extends runtime
   id?: boolean
   projectId?: boolean
   email?: boolean
+  access?: boolean
   createdAt?: boolean
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["projectCollaborator"]>
@@ -445,10 +481,11 @@ export type ProjectCollaboratorSelectScalar = {
   id?: boolean
   projectId?: boolean
   email?: boolean
+  access?: boolean
   createdAt?: boolean
 }
 
-export type ProjectCollaboratorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "email" | "createdAt", ExtArgs["result"]["projectCollaborator"]>
+export type ProjectCollaboratorOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "projectId" | "email" | "access" | "createdAt", ExtArgs["result"]["projectCollaborator"]>
 export type ProjectCollaboratorInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   project?: boolean | Prisma.ProjectDefaultArgs<ExtArgs>
 }
@@ -468,6 +505,7 @@ export type $ProjectCollaboratorPayload<ExtArgs extends runtime.Types.Extensions
     id: string
     projectId: string
     email: string
+    access: $Enums.CollaboratorAccess
     createdAt: Date
   }, ExtArgs["result"]["projectCollaborator"]>
   composites: {}
@@ -896,6 +934,7 @@ export interface ProjectCollaboratorFieldRefs {
   readonly id: Prisma.FieldRef<"ProjectCollaborator", 'String'>
   readonly projectId: Prisma.FieldRef<"ProjectCollaborator", 'String'>
   readonly email: Prisma.FieldRef<"ProjectCollaborator", 'String'>
+  readonly access: Prisma.FieldRef<"ProjectCollaborator", 'CollaboratorAccess'>
   readonly createdAt: Prisma.FieldRef<"ProjectCollaborator", 'DateTime'>
 }
     

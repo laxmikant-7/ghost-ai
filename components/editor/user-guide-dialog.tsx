@@ -172,7 +172,7 @@ export function UserGuideDialog() {
                   <li>Use Share to invite collaborators by email or copy the current project link.</li>
                   <li>Presence avatars and cursors show who is currently in the room.</li>
                   <li>Canvas nodes, edges, labels, colors, positions, and templates are shared in real time.</li>
-                  <li>Only project owners can add or remove collaborators. Collaborators can work in the shared workspace according to their project access.</li>
+                  <li>Only project owners can add or remove collaborators or change access. Edit collaborators can change the canvas and use AI actions; view-only collaborators can review and download without making changes.</li>
                 </ul>
               </GuideSection>
 
@@ -180,8 +180,8 @@ export function UserGuideDialog() {
                 <ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-copy-secondary marker:text-brand">
                   <li>Open AI from the navbar to access AI Architect and Specs.</li>
                   <li>Choose a starter prompt or describe the architecture you want in the composer. Enter sends; Shift+Enter creates a new line.</li>
-                  <li>The Specs tab contains the Generate Spec action and a preview card for the technical specification.</li>
-                  <li>AI generation and spec download controls are currently presented as the workspace shell and will be connected to their backend workflows as those features are enabled.</li>
+                  <li>The Specs tab lists saved technical specifications. Select one to preview its Markdown content or use its download action to save the file.</li>
+                  <li>AI generation and spec persistence run through the connected backend workflows; the Specs list requires the project-spec metadata endpoint.</li>
                 </ul>
               </GuideSection>
             </div>

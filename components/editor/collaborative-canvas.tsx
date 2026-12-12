@@ -4,8 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   ClientSideSuspense,
-  LiveblocksProvider,
-  RoomProvider,
   useCanRedo,
   useCanUndo,
   useErrorListener,
@@ -54,10 +52,11 @@ import {
 } from "@/types/canvas";
 
 interface CollaborativeCanvasProps {
+  canEdit: boolean;
+  onGraphChange?: (graph: { edges: CanvasEdge[]; nodes: CanvasNode[] }) => void;
   onTemplateImported?: () => void;
   onSaveStatus?: (status: CanvasSaveStatus) => void;
   projectId: string;
-  roomId: string;
   templateToImport?: CanvasTemplate | null;
 }
 
@@ -157,6 +156,8 @@ function createNodeId(shape: NodeShape) {
 }
 
 interface FlowSurfaceProps {
+  canEdit: boolean;
+  onGraphChange?: (graph: { edges: CanvasEdge[]; nodes: CanvasNode[] }) => void;
   onTemplateImported?: () => void;
   onSaveStatus?: (status: CanvasSaveStatus) => void;
   projectId: string;
@@ -164,6 +165,8 @@ interface FlowSurfaceProps {
 }
 
 function SyncedCanvas({
+  canEdit,
+  onGraphChange,
   onSaveStatus,
   onTemplateImported,
   projectId,
@@ -172,6 +175,8 @@ function SyncedCanvas({
   return (
     <ReactFlowProvider>
       <FlowSurface
+        canEdit={canEdit}
+        onGraphChange={onGraphChange}
         onSaveStatus={onSaveStatus}
         onTemplateImported={onTemplateImported}
         projectId={projectId}
@@ -182,6 +187,8 @@ function SyncedCanvas({
 }
 
 function FlowSurface({
+  canEdit,
+  onGraphChange,
   onSaveStatus,
   onTemplateImported,
   projectId,
@@ -213,12 +220,30 @@ function FlowSurface({
   const [isCanvasLoadComplete, setIsCanvasLoadComplete] = useState(false);
   const saveStatus = useCanvasAutosave({
     edges,
-    enabled: isCanvasLoadComplete,
+    enabled: canEdit && isCanvasLoadComplete,
     nodes,
     projectId,
   });
 
-  useKeyboardShortcuts(reactFlow, undo, redo);
+  useKeyboardShortcuts(reactFlow, undo, redo, canEdit);
+
+  const handleNodesChange = useCallback(
+    (changes: Parameters<typeof onNodesChange>[0]) => {
+      onNodesChange(
+        canEdit ? changes : changes.filter((change) => change.type === "select"),
+      );
+    },
+    [canEdit, onNodesChange],
+  );
+
+  const handleEdgesChange = useCallback(
+    (changes: Parameters<typeof onEdgesChange>[0]) => {
+      onEdgesChange(
+        canEdit ? changes : changes.filter((change) => change.type === "select"),
+      );
+    },
+    [canEdit, onEdgesChange],
+  );
 
   const handleZoomIn = useCallback(() => {
     void reactFlow.zoomIn({ duration: 150 });
@@ -234,6 +259,10 @@ function FlowSurface({
 
   const handleMouseMove = useCallback(
     (event: React.MouseEvent<Element>) => {
+      if (!canEdit) {
+        return;
+      }
+
       updateMyPresence({
         cursor: reactFlow.screenToFlowPosition({
           x: event.clientX,
@@ -241,7 +270,7 @@ function FlowSurface({
         }),
       });
     },
-    [reactFlow, updateMyPresence],
+    [canEdit, reactFlow, updateMyPresence],
   );
 
   const handleMouseLeave = useCallback(() => {
@@ -252,6 +281,10 @@ function FlowSurface({
     nodesRef.current = nodes;
     edgesRef.current = edges;
   }, [edges, nodes]);
+
+  useEffect(() => {
+    onGraphChange?.({ edges, nodes });
+  }, [edges, nodes, onGraphChange]);
 
   useEffect(() => {
     onSaveStatus?.(saveStatus);
@@ -331,6 +364,10 @@ function FlowSurface({
   }, [edges.length, nodes.length, onEdgesChange, onNodesChange, projectId]);
 
   useEffect(() => {
+    if (!canEdit) {
+      return;
+    }
+
     if (!templateToImport) {
       importedTemplateIdRef.current = null;
       return;
@@ -366,10 +403,14 @@ function FlowSurface({
       });
     });
     onTemplateImported?.();
-  }, [onNodesChange, onEdgesChange, onTemplateImported, reactFlow, templateToImport]);
+  }, [canEdit, onNodesChange, onEdgesChange, onTemplateImported, reactFlow, templateToImport]);
 
   const replaceNodeData = useCallback(
     (nodeId: string, dataUpdate: Partial<CanvasNodeData>) => {
+      if (!canEdit) {
+        return;
+      }
+
       const node = nodesRef.current.find((currentNode) => currentNode.id === nodeId);
 
       if (!node) {
@@ -390,7 +431,7 @@ function FlowSurface({
 
       onNodesChange([change]);
     },
-    [onNodesChange],
+    [canEdit, onNodesChange],
   );
 
   const handleColorChange = useCallback(
@@ -409,6 +450,10 @@ function FlowSurface({
 
   const handleEdgeLabelChange = useCallback(
     (edgeId: string, label: string) => {
+      if (!canEdit) {
+        return;
+      }
+
       const edge = edgesRef.current.find((currentEdge) => currentEdge.id === edgeId);
 
       if (!edge) {
@@ -426,7 +471,7 @@ function FlowSurface({
 
       onEdgesChange([change]);
     },
-    [onEdgesChange],
+    [canEdit, onEdgesChange],
   );
 
   const handleEdgeMouseEnter = useCallback(
@@ -447,9 +492,13 @@ function FlowSurface({
 
   const handleEdgeDoubleClick = useCallback(
     (_event: React.MouseEvent, edge: CanvasEdge) => {
+      if (!canEdit) {
+        return;
+      }
+
       setEditingEdgeId(edge.id);
     },
-    [],
+    [canEdit],
   );
 
   const handleStopEdgeEditing = useCallback((edgeId: string) => {
@@ -463,10 +512,10 @@ function FlowSurface({
       editingEdgeId,
       hoveredEdgeId,
       onLabelChange: handleEdgeLabelChange,
-      onStartEditing: setEditingEdgeId,
+      onStartEditing: canEdit ? setEditingEdgeId : () => undefined,
       onStopEditing: handleStopEdgeEditing,
     }),
-    [editingEdgeId, handleEdgeLabelChange, handleStopEdgeEditing, hoveredEdgeId],
+    [canEdit, editingEdgeId, handleEdgeLabelChange, handleStopEdgeEditing, hoveredEdgeId],
   );
 
   const nodeTypes = useMemo(
@@ -474,12 +523,13 @@ function FlowSurface({
       canvasNode: (props: NodeProps<CanvasNode>) => (
         <CanvasNodeView
           {...props}
+          canEdit={canEdit}
           onColorChange={handleColorChange}
           onLabelChange={handleLabelChange}
         />
       ),
     }),
-    [handleColorChange, handleLabelChange],
+    [canEdit, handleColorChange, handleLabelChange],
   );
 
   const clearDragPreview = () => {
@@ -490,6 +540,10 @@ function FlowSurface({
   };
 
   const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
+    if (!canEdit) {
+      return;
+    }
+
     event.preventDefault();
     event.dataTransfer.dropEffect = "copy";
     setDragPreview((current) =>
@@ -500,6 +554,10 @@ function FlowSurface({
   };
 
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
+    if (!canEdit) {
+      return;
+    }
+
     event.preventDefault();
     clearDragPreview();
 
@@ -553,7 +611,7 @@ function FlowSurface({
   return (
     <CanvasEdgeContext.Provider value={edgeContextValue}>
       <ReactFlow<CanvasNode, CanvasEdge>
-      className="bg-base"
+       className="workspace-grid"
       connectionMode={ConnectionMode.Loose}
       connectionLineStyle={{
         opacity: 0.7,
@@ -563,24 +621,26 @@ function FlowSurface({
       connectionLineType={ConnectionLineType.SmoothStep}
       defaultEdgeOptions={defaultEdgeOptions}
       defaultMarkerColor="var(--text-secondary)"
-      deleteKeyCode={["Backspace", "Delete"]}
       edgeTypes={edgeTypes}
       fitView
       multiSelectionKeyCode="Shift"
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}
-      onConnect={onConnect}
-      onDelete={onDelete}
+      deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null}
+      nodesConnectable={canEdit}
+      nodesDraggable={canEdit}
+      onConnect={canEdit ? onConnect : undefined}
+      onDelete={canEdit ? onDelete : undefined}
       onDragOver={handleDragOver}
       onEdgeDoubleClick={handleEdgeDoubleClick}
       onEdgeMouseEnter={handleEdgeMouseEnter}
       onEdgeMouseLeave={handleEdgeMouseLeave}
       onDrop={handleDrop}
-      onEdgesChange={onEdgesChange}
+      onEdgesChange={handleEdgesChange}
       onMouseLeave={handleMouseLeave}
       onMouseMove={handleMouseMove}
-      onNodesChange={onNodesChange}
+      onNodesChange={handleNodesChange}
       selectionKeyCode="Shift"
       selectionMode={SelectionMode.Partial}
     >
@@ -609,24 +669,28 @@ function FlowSurface({
         </div>
       ) : null}
       <CanvasControls
-        canRedo={canRedo}
-        canUndo={canUndo}
+        canRedo={canEdit && canRedo}
+        canUndo={canEdit && canUndo}
         onFitView={handleFitView}
-        onRedo={redo}
-        onUndo={undo}
+        onRedo={canEdit ? redo : () => undefined}
+        onUndo={canEdit ? undo : () => undefined}
         onZoomIn={handleZoomIn}
         onZoomOut={handleZoomOut}
       />
-      <ShapePanel
-        onDragEnd={clearDragPreview}
-        onDragStart={handleShapeDragStart}
-      />
+      {canEdit ? (
+        <ShapePanel
+          onDragEnd={clearDragPreview}
+          onDragStart={handleShapeDragStart}
+        />
+      ) : null}
       </ReactFlow>
     </CanvasEdgeContext.Provider>
   );
 }
 
 function CollaborativeRoom({
+  canEdit,
+  onGraphChange,
   onSaveStatus,
   onTemplateImported,
   projectId,
@@ -647,6 +711,8 @@ function CollaborativeRoom({
   return (
     <ClientSideSuspense fallback={<CanvasLoading />}>
       <SyncedCanvas
+        canEdit={canEdit}
+        onGraphChange={onGraphChange}
         onSaveStatus={onSaveStatus}
         onTemplateImported={onTemplateImported}
         projectId={projectId}
@@ -657,27 +723,23 @@ function CollaborativeRoom({
 }
 
 export function CollaborativeCanvas({
+  canEdit,
+  onGraphChange,
   onSaveStatus,
   onTemplateImported,
   projectId,
-  roomId,
   templateToImport,
 }: CollaborativeCanvasProps) {
   return (
     <div className="h-full w-full">
-      <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
-        <RoomProvider
-          id={roomId}
-          initialPresence={{ cursor: null, thinking: false }}
-        >
-          <CollaborativeRoom
-            onSaveStatus={onSaveStatus}
-            onTemplateImported={onTemplateImported}
-            projectId={projectId}
-            templateToImport={templateToImport}
-          />
-        </RoomProvider>
-      </LiveblocksProvider>
+      <CollaborativeRoom
+        canEdit={canEdit}
+        onGraphChange={onGraphChange}
+        onSaveStatus={onSaveStatus}
+        onTemplateImported={onTemplateImported}
+        projectId={projectId}
+        templateToImport={templateToImport}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { clerkClient } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/prisma";
 
 export interface CollaboratorSummary {
+  access: "view" | "edit";
   displayName: string;
   email: string;
   id: string;
@@ -12,7 +13,7 @@ export interface CollaboratorSummary {
 export async function getProjectCollaborators(projectId: string) {
   const collaborators = await prisma.projectCollaborator.findMany({
     orderBy: { createdAt: "asc" },
-    select: { email: true, id: true },
+    select: { access: true, email: true, id: true },
     where: { projectId },
   });
 
@@ -42,6 +43,7 @@ export async function getProjectCollaborators(projectId: string) {
     const displayName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
 
     return {
+      access: collaborator.access === "VIEW" ? "view" : "edit",
       displayName: displayName || collaborator.email,
       email: collaborator.email,
       id: collaborator.id,

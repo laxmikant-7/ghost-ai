@@ -197,7 +197,7 @@ export function StarterTemplatesModal({
                     {template.description}
                   </p>
                   <Button
-                    className="mt-4 w-full gap-2 bg-brand text-base hover:bg-brand/80"
+                    className="mt-4 w-full gap-2 bg-brand text-bg-base hover:bg-brand/80"
                     onClick={() => {
                       onImport(template);
                       onOpenChange(false);

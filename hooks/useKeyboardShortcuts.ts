@@ -21,8 +21,13 @@ export function useKeyboardShortcuts(
   reactFlow: ReactFlowInstance<CanvasNode, CanvasEdge>,
   undo: () => void,
   redo: () => void,
+  enabled = true,
 ) {
   useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+
     function handleKeyDown(event: KeyboardEvent) {
       if (isEditableTarget(event.target)) {
         return;
@@ -75,5 +80,5 @@ export function useKeyboardShortcuts(
     window.addEventListener("keydown", handleKeyDown);
 
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [reactFlow, redo, undo]);
+  }, [enabled, reactFlow, redo, undo]);
 }

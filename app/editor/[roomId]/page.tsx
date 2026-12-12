@@ -49,6 +49,7 @@ async function ProjectWorkspaceContent({
 
   return (
     <ProjectWorkspace
+      canEdit={access.canEdit}
       canManage={access.isOwner}
       ownedProjects={ownedProjects}
       projectName={access.project.name}

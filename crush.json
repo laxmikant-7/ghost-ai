@@ -1,0 +1,12 @@
+{
+  "mcp": {
+    "trigger": {
+      "args": [
+        "trigger.dev@4.9.7",
+        "mcp"
+      ],
+      "command": "npx",
+      "type": "stdio"
+    }
+  }
+}

@@ -35,6 +35,7 @@ function EmptyProjectsState({ description }: EmptyProjectsStateProps) {
 
 interface ProjectListProps {
   activeProjectId?: string;
+  metadataLabel: string;
   projects: ProjectSummary[];
   onDeleteProject: (project: ProjectSummary) => void;
   onRenameProject: (project: ProjectSummary) => void;
@@ -43,6 +44,7 @@ interface ProjectListProps {
 
 function ProjectList({
   activeProjectId,
+  metadataLabel,
   onDeleteProject,
   onRenameProject,
   projects,
@@ -70,7 +72,7 @@ function ProjectList({
             aria-current={activeProjectId === project.id ? "page" : undefined}
           >
             <span className="block truncate text-sm font-medium text-copy-primary">{project.name}</span>
-            <span className="block truncate font-mono text-xs text-copy-muted">{project.id}</span>
+            <span className="block truncate text-xs text-copy-muted">{metadataLabel}</span>
           </button>
           {showActions && (
             <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
@@ -137,15 +139,29 @@ export function ProjectSidebar({
             <TabsTrigger value="shared">Shared</TabsTrigger>
           </TabsList>
           <TabsContent className="min-h-0 flex-1 overflow-y-auto" value="my-projects">
-            <ProjectList activeProjectId={activeProjectId} onDeleteProject={onDeleteProject} onRenameProject={onRenameProject} projects={ownedProjects} showActions />
+            <ProjectList
+              activeProjectId={activeProjectId}
+              metadataLabel="Personal workspace"
+              onDeleteProject={onDeleteProject}
+              onRenameProject={onRenameProject}
+              projects={ownedProjects}
+              showActions
+            />
           </TabsContent>
           <TabsContent className="min-h-0 flex-1 overflow-y-auto" value="shared">
-            <ProjectList activeProjectId={activeProjectId} onDeleteProject={onDeleteProject} onRenameProject={onRenameProject} projects={sharedProjects} showActions={false} />
+            <ProjectList
+              activeProjectId={activeProjectId}
+              metadataLabel="Shared workspace"
+              onDeleteProject={onDeleteProject}
+              onRenameProject={onRenameProject}
+              projects={sharedProjects}
+              showActions={false}
+            />
           </TabsContent>
         </Tabs>
 
         <div className="border-t border-surface-border p-4">
-          <Button className="h-10 w-full bg-brand text-base hover:bg-brand/80" onClick={onCreateProject} type="button">
+          <Button className="h-10 w-full bg-brand text-bg-base hover:bg-brand/80" onClick={onCreateProject} type="button">
             <Plus className="h-5 w-5" />
             New Project
           </Button>

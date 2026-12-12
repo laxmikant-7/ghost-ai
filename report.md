@@ -2,6 +2,8 @@
 
 This is the interview-ready technical guide for Ghost AI, describing the
 implementation in this repository as of December 2026. It contains no secrets.
+For visual block diagrams and concrete request/response examples, see
+[`workflows.md`](./workflows.md).
 
 ## 1. Executive summary
 

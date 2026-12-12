@@ -5,7 +5,8 @@ draw software architecture on a React Flow canvas, invite collaborators with
 view/edit access, ask an AI agent to update the canvas, and generate downloadable
 technical specifications.
 
-The complete interview-ready project guide is in [`report.md`](./report.md).
+The complete interview-ready project guide is in [`report.md`](./report.md), and
+the visual request/response reference is in [`workflows.md`](./workflows.md).
 
 This application is built with Next.js, TypeScript, Clerk, Prisma/PostgreSQL,
 Liveblocks, React Flow, Trigger.dev, Google Gemini, and Vercel Blob.

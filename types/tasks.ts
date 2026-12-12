@@ -16,6 +16,7 @@ export const aiChatMessageSchema = z
   .object({
     content: z.string().trim().min(1).max(2000),
     role: z.enum(["assistant", "user"]),
+    runId: z.string().trim().min(1).max(120).optional(),
     sender: z.string().trim().min(1).max(120),
     timestamp: z.string().datetime(),
   })

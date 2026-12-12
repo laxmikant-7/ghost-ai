@@ -131,6 +131,11 @@ function ArchitectTab({ canEdit, roomId }: ArchitectTabProps) {
         ),
     [chatFeedMessages],
   );
+  const chatMessagesRef = useRef(chatMessages);
+
+  useEffect(() => {
+    chatMessagesRef.current = chatMessages;
+  }, [chatMessages]);
 
   useEffect(() => {
     void Promise.all(
@@ -150,11 +155,41 @@ function ArchitectTab({ canEdit, roomId }: ArchitectTabProps) {
     }
 
     finalizedRunIdRef.current = runId;
+    const completedRunId = runId;
+    const content =
+      !runError && run?.status === "COMPLETED"
+        ? "Ghost AI completed the design update."
+        : run?.status === "PENDING_VERSION"
+          ? "Ghost AI is not deployed to the active Trigger.dev environment yet. Deploy the design-agent task, then retry."
+          : "Ghost AI could not complete the design update.";
+
     if (runError) {
       queueMicrotask(() => {
         setSendError(runError.message || "Ghost AI run status could not be loaded.");
       });
     }
+
+    window.setTimeout(() => {
+      const hasRunMessage = chatMessagesRef.current.some(
+        ({ message }) => message.runId === completedRunId,
+      );
+
+      if (hasRunMessage) {
+        return;
+      }
+
+      void createFeedMessage(AI_CHAT_FEED_ID, {
+        content,
+        role: "assistant",
+        runId: completedRunId,
+        sender: "Ghost AI",
+        timestamp: new Date().toISOString(),
+      }).catch((error: unknown) => {
+        setSendError(
+          error instanceof Error ? error.message : "Run result could not be shared.",
+        );
+      });
+    }, 750);
 
     setIsSubmitting(false);
     setRunId(null);

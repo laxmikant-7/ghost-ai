@@ -602,6 +602,7 @@ async function publishStatus(
 async function publishChatMessage(
   liveblocks: ReturnType<typeof getLiveblocksClient>,
   roomId: string,
+  runId: string,
   content: string,
 ) {
   try {
@@ -622,6 +623,7 @@ async function publishChatMessage(
     data: {
       content,
       role: "assistant",
+      runId,
       sender: "Ghost AI",
       timestamp: new Date().toISOString(),
     },
@@ -910,6 +912,7 @@ export const designAgent = task({
         await publishChatMessage(
           liveblocks,
           payload.roomId,
+          runId,
           "Ghost AI completed the design update.",
         );
       } catch (chatError) {
@@ -937,6 +940,7 @@ export const designAgent = task({
         await publishChatMessage(
           liveblocks,
           payload.roomId,
+          runId,
           "Ghost AI could not complete the design update.",
         );
       } catch (chatError) {

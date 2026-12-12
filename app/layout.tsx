@@ -2,6 +2,8 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { dark } from "@clerk/ui/themes";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+
+import { getClerkConfig } from "@/lib/clerk-config";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,12 +19,16 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Ghost AI",
   description: "A collaborative system design workspace.",
+  icons: {
+    apple: "/apple-icon.svg",
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+  },
 };
 
-const signInUrl = process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL ?? "/sign-in";
-const signUpUrl = process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL ?? "/sign-up";
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const clerk = getClerkConfig();
+
   return (
     <html
       lang="en"
@@ -52,9 +58,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               fontFamilyMono: "var(--font-geist-mono)",
             },
           }}
-          afterSignOutUrl="/sign-in"
-          signInUrl={signInUrl}
-          signUpUrl={signUpUrl}
+          afterSignOutUrl={clerk.afterSignOutUrl}
+          publishableKey={clerk.publishableKey}
+          signInUrl={clerk.signInUrl}
+          signUpUrl={clerk.signUpUrl}
         >
           {children}
         </ClerkProvider>

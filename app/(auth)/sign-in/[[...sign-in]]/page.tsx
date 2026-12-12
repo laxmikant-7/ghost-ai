@@ -1,12 +1,17 @@
 import { SignIn } from "@clerk/nextjs";
 import { Suspense } from "react";
 
-const signUpUrl = process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL ?? "/sign-up";
+import { getClerkConfig } from "@/lib/clerk-config";
 
 export default function SignInPage() {
+  const clerk = getClerkConfig();
+
   return (
     <Suspense>
-      <SignIn forceRedirectUrl="/editor" signUpUrl={signUpUrl} />
+      <SignIn
+        forceRedirectUrl={clerk.afterSignInUrl}
+        signUpUrl={clerk.signUpUrl}
+      />
     </Suspense>
   );
 }

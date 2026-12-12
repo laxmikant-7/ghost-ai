@@ -37,6 +37,27 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 # ghost-ai
 
+## Production deployment
+
+The local `.env.local` file is ignored and must never be committed. Configure the
+following variables in the production deployment environment:
+
+```env
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_your_production_key
+CLERK_SECRET_KEY=sk_live_your_production_key
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/editor
+NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/editor
+NEXT_PUBLIC_CLERK_AFTER_SIGN_OUT_URL=/sign-in
+CLERK_REQUIRE_LIVE_KEYS=true
+```
+
+Create the live keys in the Clerk production instance and add the deployed
+application URL to Clerk's allowed origins and redirect settings. The app rejects
+test keys when `NODE_ENV=production` so a development Clerk instance cannot be
+deployed accidentally. Copy `.env.example` as a starting point for local setup.
+
 ## Trigger.dev
 
 Trigger.dev is configured for durable background tasks in the `trigger/` directory.

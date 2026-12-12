@@ -1,7 +1,8 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 
-const signInPath = process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL ?? "/sign-in";
-const signUpPath = process.env.NEXT_PUBLIC_CLERK_SIGN_UP_URL ?? "/sign-up";
+import { getClerkConfig } from "@/lib/clerk-config";
+
+const { signInPath, signUpPath } = getClerkConfig();
 
 function isPublicAuthPath(pathname: string) {
   return (

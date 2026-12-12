@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-labelledby="title">
+  <title>Ghost AI</title>
+  <defs>
+    <linearGradient id="ghost-accent" x1="28" y1="24" x2="151" y2="156" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00c8d4" />
+      <stop offset="1" stop-color="#6457f9" />
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" rx="44" fill="#080809" />
+  <path
+    d="M45 128V81.6C45 55.9 65.1 35 90 35s45 20.9 45 46.6V128l-14.8-9.7-14.8 9.7-14.8-9.7-14.8 9.7-14.8-9.7L45 128Z"
+    fill="#111114"
+    stroke="url(#ghost-accent)"
+    stroke-linejoin="round"
+    stroke-width="8"
+  />
+  <circle cx="70.5" cy="82.5" r="8.5" fill="#00c8d4" />
+  <circle cx="109.5" cy="82.5" r="8.5" fill="#6457f9" />
+  <path d="M68 106c12.7 9.7 31.3 9.7 44 0" fill="none" stroke="#f0f0f4" stroke-linecap="round" stroke-width="8" />
+</svg>

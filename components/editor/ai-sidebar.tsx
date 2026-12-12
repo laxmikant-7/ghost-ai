@@ -37,6 +37,18 @@ const starterPrompts = [
   "Build a CI/CD pipeline",
 ] as const;
 
+const terminalRunStatuses = new Set([
+  "COMPLETED",
+  "FAILED",
+  "CANCELED",
+  "CRASHED",
+  "INTERRUPTED",
+  "SYSTEM_FAILURE",
+  "TIMED_OUT",
+  "EXPIRED",
+  "PENDING_VERSION",
+]);
+
 function resizeTextarea(textarea: HTMLTextAreaElement) {
   textarea.style.height = "auto";
   const height = Math.min(Math.max(textarea.scrollHeight, 72), 160);
@@ -90,17 +102,7 @@ function ArchitectTab({ canEdit, roomId }: ArchitectTabProps) {
     runId &&
       publicToken &&
       !runError &&
-      (!run ||
-        ![
-          "COMPLETED",
-          "FAILED",
-          "CANCELED",
-          "CRASHED",
-          "INTERRUPTED",
-          "SYSTEM_FAILURE",
-          "TIMED_OUT",
-          "EXPIRED",
-        ].includes(run.status)),
+      (!run || !terminalRunStatuses.has(run.status)),
   );
   const isGenerating = isSubmitting || isAiThinking || isRunActive;
   const latestStatus = useMemo(() => {
@@ -151,6 +153,8 @@ function ArchitectTab({ canEdit, roomId }: ArchitectTabProps) {
     const content =
       !runError && run?.status === "COMPLETED"
         ? "Ghost AI completed the design update."
+        : run?.status === "PENDING_VERSION"
+          ? "Ghost AI is not deployed to the active Trigger.dev environment yet. Deploy the design-agent task, then retry."
         : "Ghost AI could not complete the design update.";
 
     if (runError) {

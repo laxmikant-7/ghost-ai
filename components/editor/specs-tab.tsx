@@ -104,6 +104,7 @@ const terminalRunStatuses = new Set([
   "SYSTEM_FAILURE",
   "TIMED_OUT",
   "EXPIRED",
+  "PENDING_VERSION",
 ]);
 
 export function SpecsTab({ canEdit, edges, nodes, projectId }: SpecsTabProps) {

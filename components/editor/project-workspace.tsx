@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { LiveblocksProvider, RoomProvider } from "@liveblocks/react/suspense";
 
@@ -46,6 +46,21 @@ export function ProjectWorkspace({
   });
   const projectActions = useProjectActions();
 
+  useEffect(() => {
+    const mobileQuery = window.matchMedia("(max-width: 767px)");
+    const closePanelsOnMobile = () => {
+      if (mobileQuery.matches) {
+        setIsSidebarOpen(false);
+        setIsAiSidebarOpen(false);
+      }
+    };
+
+    closePanelsOnMobile();
+    mobileQuery.addEventListener("change", closePanelsOnMobile);
+
+    return () => mobileQuery.removeEventListener("change", closePanelsOnMobile);
+  }, []);
+
   return (
     <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
       <RoomProvider
@@ -65,7 +80,7 @@ export function ProjectWorkspace({
         projectName={projectName}
         workspaceMode
       />
-      <div className="relative flex min-h-0 flex-1 gap-4 overflow-hidden bg-base p-4">
+      <div className="relative flex min-h-0 flex-1 gap-2 overflow-hidden bg-base p-2 sm:gap-4 sm:p-4">
         <ProjectSidebar
           activeProjectId={roomId}
           isOpen={isSidebarOpen}

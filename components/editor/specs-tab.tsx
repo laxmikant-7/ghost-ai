@@ -334,14 +334,14 @@ export function SpecsTab({ canEdit, edges, nodes, projectId }: SpecsTabProps) {
 
   return (
     <>
-      <div className="flex min-h-0 flex-1 flex-col p-4">
-          <div className="mb-3 flex items-start justify-between gap-3">
+      <div className="flex min-h-0 flex-1 flex-col p-3 sm:p-4">
+          <div className="mb-3 flex flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h3 className="text-sm font-medium text-copy-primary">Project specs</h3>
             <p className="mt-1 text-xs text-copy-muted">Saved technical specifications</p>
           </div>
             <Button
-              className="shrink-0 gap-1.5 text-xs"
+              className="w-full shrink-0 gap-1.5 text-xs sm:w-auto"
               disabled={!canEdit || isGenerating}
               onClick={() => void handleGenerate()}
               size="sm"

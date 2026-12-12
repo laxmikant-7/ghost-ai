@@ -80,7 +80,7 @@ export function UserGuideDialog() {
         variant="outline"
       >
         <BookOpen aria-hidden="true" className="h-5 w-5" />
-        <span>Guide</span>
+        <span className="hidden sm:inline">Guide</span>
       </Button>
       <Dialog onOpenChange={setOpen} open={open}>
         <DialogContent className="flex max-h-[min(92dvh,60rem)] w-[min(94vw,80rem)] max-w-6xl flex-col overflow-hidden rounded-3xl border-surface-border bg-base p-0 shadow-2xl">

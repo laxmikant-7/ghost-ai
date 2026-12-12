@@ -357,11 +357,11 @@ function ArchitectTab({ canEdit, roomId }: ArchitectTabProps) {
           <span>You have view-only access. Ask the project owner for edit access to change the canvas or use AI actions.</span>
         </div>
       ) : null}
-      <form className="shrink-0 border-t border-surface-border p-4" onSubmit={handleSubmit}>
+      <form className="shrink-0 border-t border-surface-border p-3 sm:p-4" onSubmit={handleSubmit}>
         <div className="flex items-end gap-2">
           <Textarea
             aria-label="Message Ghost AI"
-            className="min-h-[72px] max-h-40 resize-none overflow-y-hidden border-subtle-border bg-elevated text-copy-primary placeholder:text-copy-muted"
+            className="min-h-16 max-h-40 resize-none overflow-y-hidden border-subtle-border bg-elevated text-copy-primary placeholder:text-copy-muted sm:min-h-[72px]"
             disabled={!canEdit || isGenerating}
             onChange={handlePromptChange}
             onKeyDown={handlePromptKeyDown}
@@ -400,11 +400,11 @@ export function AiSidebar({ canEdit, edges, isOpen, nodes, onClose, roomId }: Ai
     <aside
       aria-hidden={!isOpen}
       aria-label="AI Workspace"
-      className={`absolute inset-y-4 right-4 z-30 flex w-[23rem] flex-col overflow-hidden rounded-3xl border border-surface-border/80 bg-surface/90 shadow-2xl shadow-base/40 backdrop-blur-xl transition-all duration-300 ease-out ${
+      className={`absolute inset-y-2 left-2 right-2 z-30 flex w-auto flex-col overflow-hidden rounded-2xl border border-surface-border/80 bg-surface/95 shadow-2xl shadow-base/40 backdrop-blur-xl transition-all duration-300 ease-out sm:inset-y-4 sm:left-auto sm:right-4 sm:w-[23rem] sm:rounded-3xl ${
         isOpen ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-[calc(100%+1rem)] opacity-0"
       }`}
     >
-      <div className="flex h-20 shrink-0 items-center justify-between border-b border-surface-border px-5">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-surface-border px-4 sm:h-20 sm:px-5">
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-ai/20 text-ai-text">
             <Bot aria-hidden="true" className="h-4 w-4" />
@@ -419,7 +419,7 @@ export function AiSidebar({ canEdit, edges, isOpen, nodes, onClose, roomId }: Ai
         </Button>
       </div>
       <Tabs className="min-h-0 flex-1 gap-0" defaultValue="architect">
-        <TabsList className="mx-4 mt-4 grid w-auto grid-cols-2 rounded-xl bg-subtle p-1">
+        <TabsList className="mx-3 mt-3 grid w-auto grid-cols-2 rounded-xl bg-subtle p-1 sm:mx-4 sm:mt-4">
           <TabsTrigger
             className="text-copy-muted data-active:bg-accent data-active:text-brand"
             value="architect"

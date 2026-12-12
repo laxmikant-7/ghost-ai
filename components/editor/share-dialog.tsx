@@ -247,7 +247,7 @@ export function ShareDialog({
               </div>
             ) : (
               collaborators.map((collaborator) => (
-                <div className="flex items-center gap-3 rounded-2xl border border-surface-border/80 bg-surface/75 px-3 py-3 transition-colors hover:border-subtle-border" key={collaborator.id}>
+              <div className="flex flex-col gap-3 rounded-2xl border border-surface-border/80 bg-surface/75 px-3 py-3 transition-colors hover:border-subtle-border sm:flex-row sm:items-center" key={collaborator.id}>
                   {collaborator.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img alt="" className="h-8 w-8 rounded-full" src={collaborator.imageUrl} />
@@ -262,7 +262,7 @@ export function ShareDialog({
                       <p className="truncate text-xs text-copy-muted">{collaborator.email}</p>
                     )}
                   </div>
-                  <div className="ml-auto flex shrink-0 items-center gap-2">
+                  <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:justify-end">
                     {canManage ? (
                       <div aria-label={`Access for ${collaborator.email}`} className="flex rounded-xl border border-surface-border bg-elevated p-1" role="group">
                         <Button

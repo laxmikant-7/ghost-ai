@@ -102,7 +102,7 @@ export function ProjectSidebar({
   workspaceMode = false,
 }: ProjectSidebarProps) {
   const layoutClasses = workspaceMode
-    ? "relative inset-auto z-0 h-full max-w-none shrink-0 rounded-2xl shadow-none"
+    ? "fixed bottom-3 left-3 top-[4.25rem] z-40 flex w-[calc(100%-1.5rem)] max-w-[23.5rem] shadow-2xl md:relative md:inset-auto md:z-0 md:h-full md:w-[23.5rem] md:max-w-none md:shrink-0 md:rounded-2xl md:shadow-none"
     : "fixed top-16 bottom-4 left-4 z-20 flex w-[calc(100%-2rem)] max-w-80 shadow-2xl";
   const visibilityClasses = isOpen
     ? workspaceMode

@@ -100,6 +100,19 @@ shadcn/ui on top of Tailwind. No custom design system. Components live in `compo
 - Modals and dialogs: centered overlay, `rounded-3xl`, dark background with backdrop blur.
 - Navbar: top bar with dark background and bottom border.
 
+### Responsive behavior
+
+- Desktop (`md` and above): project navigation participates beside the canvas;
+  the AI workspace is a right-side overlay.
+- Mobile and narrow tablets: the canvas remains the primary surface; navigation
+  and AI panels open as full-width overlays with a scrim and can be dismissed.
+- Mobile navbar actions use icon-first controls with accessible labels so project
+  identity and essential actions remain usable without horizontal scrolling.
+- Canvas controls avoid the shape toolbar on narrow screens, and shape buttons
+  support tap-to-add in addition to desktop drag-and-drop.
+- Dialogs, collaborator rows, Specs actions, and text areas must wrap or stack at
+  narrow widths rather than forcing document-level horizontal overflow.
+
 ## Icons
 
 Lucide React. Stroke-based icons only — no filled variants. Icon sizes: `h-4 w-4` for inline, `h-5 w-5` for buttons, `h-8 w-8` for feature icons in empty states.

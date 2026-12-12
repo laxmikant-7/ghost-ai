@@ -208,6 +208,7 @@ function FlowSurface({
     });
   const reactFlow = useReactFlow<CanvasNode, CanvasEdge>();
   const { screenToFlowPosition } = reactFlow;
+  const flowContainerRef = useRef<HTMLDivElement>(null);
   const undo = useUndo();
   const redo = useRedo();
   const updateMyPresence = useUpdateMyPresence();
@@ -568,28 +569,51 @@ function FlowSurface({
       return;
     }
 
-    const position = screenToFlowPosition({
-      x: event.clientX,
-      y: event.clientY,
-    });
-    const node: CanvasNode = {
-      id: createNodeId(payload.shape),
-      data: {
-        color: "neutral",
-        label: "",
-        shape: payload.shape,
-      },
-      position,
-      style: payload.size,
-      type: "canvasNode",
-    };
-    const change: NodeAddChange<CanvasNode> = {
-      item: node,
-      type: "add",
-    };
-
-    onNodesChange([change]);
+    addShapeAtScreenPosition(payload, { x: event.clientX, y: event.clientY });
   };
+
+  const addShapeAtScreenPosition = useCallback(
+    (payload: ShapeDragPayload, screenPosition: { x: number; y: number }) => {
+      const position = screenToFlowPosition(screenPosition);
+      const node: CanvasNode = {
+        id: createNodeId(payload.shape),
+        data: {
+          color: "neutral",
+          label: "",
+          shape: payload.shape,
+        },
+        position: {
+          x: position.x - payload.size.width / 2,
+          y: position.y - payload.size.height / 2,
+        },
+        style: payload.size,
+        type: "canvasNode",
+      };
+      const change: NodeAddChange<CanvasNode> = {
+        item: node,
+        type: "add",
+      };
+
+      onNodesChange([change]);
+    },
+    [onNodesChange, screenToFlowPosition],
+  );
+
+  const handleSelectShape = useCallback(
+    (payload: ShapeDragPayload) => {
+      const bounds = flowContainerRef.current?.getBoundingClientRect();
+
+      if (!bounds) {
+        return;
+      }
+
+      addShapeAtScreenPosition(payload, {
+        x: bounds.left + bounds.width / 2,
+        y: bounds.top + bounds.height / 2,
+      });
+    },
+    [addShapeAtScreenPosition],
+  );
 
   const handleShapeDragStart = (
     event: React.DragEvent<HTMLButtonElement>,
@@ -608,8 +632,9 @@ function FlowSurface({
     setDragPreview({ payload, x: event.clientX, y: event.clientY });
   };
 
-  return (
+    return (
     <CanvasEdgeContext.Provider value={edgeContextValue}>
+      <div className="h-full w-full" ref={flowContainerRef}>
       <ReactFlow<CanvasNode, CanvasEdge>
        className="workspace-grid"
       connectionMode={ConnectionMode.Loose}
@@ -681,9 +706,11 @@ function FlowSurface({
         <ShapePanel
           onDragEnd={clearDragPreview}
           onDragStart={handleShapeDragStart}
+          onSelectShape={handleSelectShape}
         />
       ) : null}
       </ReactFlow>
+      </div>
     </CanvasEdgeContext.Provider>
   );
 }

@@ -27,7 +27,7 @@ export function CanvasControls({
   return (
     <div
       aria-label="Canvas controls"
-      className="pointer-events-auto absolute bottom-5 left-5 z-20 flex items-center gap-1 rounded-full border border-surface-border bg-surface/95 p-2 shadow-2xl backdrop-blur"
+      className="pointer-events-auto absolute bottom-16 left-3 z-20 flex items-center gap-1 rounded-full border border-surface-border bg-surface/95 p-2 shadow-2xl backdrop-blur sm:bottom-5 sm:left-5"
       role="toolbar"
     >
       <div className="flex items-center gap-1" role="group" aria-label="Zoom controls">

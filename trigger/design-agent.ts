@@ -16,6 +16,7 @@ import {
 import type { CanvasCursor } from "@/types/liveblocks";
 import {
   AI_COLLABORATOR_ID,
+  AI_CHAT_FEED_ID,
   AI_STATUS_FEED_ID,
   type AiStatusFeedMessage,
 } from "@/types/tasks";
@@ -598,6 +599,37 @@ async function publishStatus(
   });
 }
 
+async function publishChatMessage(
+  liveblocks: ReturnType<typeof getLiveblocksClient>,
+  roomId: string,
+  content: string,
+) {
+  try {
+    await liveblocks.getFeed({ roomId, feedId: AI_CHAT_FEED_ID });
+  } catch {
+    try {
+      await liveblocks.createFeed({
+        feedId: AI_CHAT_FEED_ID,
+        metadata: { name: "AI chat" },
+        roomId,
+      });
+    } catch {
+      await liveblocks.getFeed({ roomId, feedId: AI_CHAT_FEED_ID });
+    }
+  }
+
+  await liveblocks.createFeedMessage({
+    data: {
+      content,
+      role: "assistant",
+      sender: "Ghost AI",
+      timestamp: new Date().toISOString(),
+    },
+    feedId: AI_CHAT_FEED_ID,
+    roomId,
+  });
+}
+
 async function setAiPresence(
   liveblocks: ReturnType<typeof getLiveblocksClient>,
   roomId: string,
@@ -874,6 +906,19 @@ export const designAgent = task({
         "Ghost AI completed the design update.",
       );
 
+      try {
+        await publishChatMessage(
+          liveblocks,
+          payload.roomId,
+          "Ghost AI completed the design update.",
+        );
+      } catch (chatError) {
+        console.error("Could not publish design agent completion message", {
+          error: chatError instanceof Error ? chatError.message : "Unknown error",
+          runId,
+        });
+      }
+
       return { actionCount: plan.actions.length, runId };
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown design agent error";
@@ -886,6 +931,19 @@ export const designAgent = task({
         );
       } catch (statusError) {
         console.error("Could not publish design agent error status", statusError);
+      }
+
+      try {
+        await publishChatMessage(
+          liveblocks,
+          payload.roomId,
+          "Ghost AI could not complete the design update.",
+        );
+      } catch (chatError) {
+        console.error("Could not publish design agent error message", {
+          error: chatError instanceof Error ? chatError.message : "Unknown error",
+          runId,
+        });
       }
 
       console.error("Design agent failed", { error: message, runId });

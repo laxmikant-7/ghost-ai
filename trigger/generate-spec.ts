@@ -7,7 +7,6 @@ import {
   specGenerationTaskSchema,
   type SpecGenerationTaskPayload,
 } from "@/lib/spec-generation";
-import { prisma } from "@/lib/prisma";
 
 const googleProvider = createGoogle({
   apiKey:
@@ -36,6 +35,7 @@ The Markdown must be self-contained and practical. Include an overview, goals an
 }
 
 async function persistSpec(projectId: string, specId: string, spec: string) {
+  const { prisma } = await import("@/lib/prisma");
   const blob = await put(`specs/${projectId}/${specId}.md`, spec, {
     access: "private",
     addRandomSuffix: false,

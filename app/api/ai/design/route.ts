@@ -3,6 +3,7 @@ import { auth } from "@clerk/nextjs/server";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentClerkIdentity, getProjectAccess } from "@/lib/project-access";
+import { getTriggerConfigurationError } from "@/lib/trigger-config";
 import type { designAgent } from "@/trigger/design-agent";
 
 function unauthorizedResponse() {
@@ -31,29 +32,6 @@ function startFailureResponse(error: unknown) {
     },
     { status: 500 },
   );
-}
-
-function triggerConfigurationResponse() {
-  const secretKey = process.env.TRIGGER_SECRET_KEY?.trim();
-
-  if (!secretKey) {
-    return Response.json(
-      { error: "TRIGGER_SECRET_KEY is missing. Add a Trigger.dev Development API key to .env.local." },
-      { status: 500 },
-    );
-  }
-
-  if (!/^[\x00-\x7F]+$/.test(secretKey)) {
-    return Response.json(
-      {
-        error:
-          "TRIGGER_SECRET_KEY contains a non-ASCII placeholder character. Replace it with the complete Trigger.dev Development API key.",
-      },
-      { status: 500 },
-    );
-  }
-
-  return null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -108,10 +86,10 @@ export async function POST(request: Request) {
     return invalidBodyResponse();
   }
 
-  const triggerConfigurationError = triggerConfigurationResponse();
+  const triggerConfigurationError = getTriggerConfigurationError();
 
   if (triggerConfigurationError) {
-    return triggerConfigurationError;
+    return Response.json({ error: triggerConfigurationError }, { status: 500 });
   }
 
   try {

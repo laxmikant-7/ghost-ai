@@ -73,6 +73,11 @@ before adding the AI generation and specification workflows.
 TRIGGER_SECRET_KEY=tr_dev_sk_your_development_key
 ```
 
+The local Next.js app and `npm run dev:trigger` worker must use a `tr_dev_` key
+together. A `tr_prod_` key sends runs to Trigger.dev production, where the local
+worker cannot receive them; the app now reports this configuration error instead
+of leaving the AI panel in a permanent loading state.
+
 Use the complete ASCII key from Trigger.dev. Do not paste a dashboard-masked value
 containing `…` or another typographic placeholder; that value cannot be sent as an
 HTTP header.

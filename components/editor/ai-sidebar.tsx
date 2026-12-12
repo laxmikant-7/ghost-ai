@@ -89,6 +89,7 @@ function ArchitectTab({ canEdit, roomId }: ArchitectTabProps) {
   const isRunActive = Boolean(
     runId &&
       publicToken &&
+      !runError &&
       (!run ||
         ![
           "COMPLETED",
@@ -148,9 +149,15 @@ function ArchitectTab({ canEdit, roomId }: ArchitectTabProps) {
 
     finalizedRunIdRef.current = runId;
     const content =
-      run?.status === "COMPLETED"
+      !runError && run?.status === "COMPLETED"
         ? "Ghost AI completed the design update."
         : "Ghost AI could not complete the design update.";
+
+    if (runError) {
+      queueMicrotask(() => {
+        setSendError(runError.message || "Ghost AI run status could not be loaded.");
+      });
+    }
 
     void createFeedMessage(AI_CHAT_FEED_ID, {
       content,
